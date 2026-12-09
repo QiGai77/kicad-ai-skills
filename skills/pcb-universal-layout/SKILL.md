@@ -1,6 +1,6 @@
 ---
 name: pcb-universal-layout
-description: KiCad schematic and 2/4-layer PCB design method (English). Use when designing, reviewing, reworking, or debugging a PCB in KiCad, EasyEDA Pro, or tscircuit: MCU core boards, DC-DC/PD power, ESP32/RF, USB/Ethernet/DDR high-speed boards, motor drivers, BMS, mixed-signal analog. For enclosures see pcb-enclosure-blender; for a write-up see hw-design-report.
+description: KiCad schematic and 2/4-layer PCB design method (English). Use when designing, reviewing, reworking, or debugging a PCB in KiCad, EasyEDA Pro, or tscircuit: MCU core boards, DC-DC/PD power, ESP32/RF, USB/Ethernet/DDR high-speed boards, motor drivers, BMS, mixed-signal analog. For MCU firmware see mcu-firmware; for enclosures see pcb-enclosure-blender; for a write-up see hw-design-report.
 ---
 
 # PCB Design Method
@@ -31,7 +31,7 @@ This order saves the most rework, but merge or skip steps to fit the job (tweaki
    - Share the plan, verified data (BOM, pin map, module pinouts, package sizes) and sketches, and **wait for the user's go-ahead before drawing in KiCad**. This is the one step most worth pausing on.
 4. **Draw schematic and PCB**: see [layout-playbook.md](references/layout-playbook.md). Before special circuits (switching power, RF, high-speed pairs, BGA/DDR, high current, precision analog, ESD), skim the matching section of [domain-rules.md](references/domain-rules.md).
 5. **Pre-fab checks** (next section).
-6. **Optional deliverables**: enclosure via `pcb-enclosure-blender`, course/project report via `hw-design-report`.
+6. **Optional next steps**: firmware via `mcu-firmware`, enclosure via `pcb-enclosure-blender`, course/project report via `hw-design-report`.
 
 ## Pre-fab checks
 

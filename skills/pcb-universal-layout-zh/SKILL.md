@@ -1,6 +1,6 @@
 ---
 name: pcb-universal-layout-zh
-description: KiCad 原理图与 2/4 层 PCB 设计方法（中文版）。在 KiCad、嘉立创EDA专业版或 tscircuit 里设计、评审、重画或排查 PCB 时使用：MCU 核心板、DC-DC/PD 电源、ESP32/射频、USB/以太网/DDR 高速板、电机驱动、BMS、混合信号模拟板等。外壳建模见 pcb-enclosure-blender，设计报告见 hw-design-report。
+description: KiCad 原理图与 2/4 层 PCB 设计方法（中文版）。在 KiCad、嘉立创EDA专业版或 tscircuit 里设计、评审、重画或排查 PCB 时使用：MCU 核心板、DC-DC/PD 电源、ESP32/射频、USB/以太网/DDR 高速板、电机驱动、BMS、混合信号模拟板等。单片机程序见 mcu-firmware，外壳建模见 pcb-enclosure-blender，设计报告见 hw-design-report。
 ---
 
 # PCB 设计方法（中文版）
@@ -29,7 +29,7 @@ description: KiCad 原理图与 2/4 层 PCB 设计方法（中文版）。在 Ki
    - 把方案、查实的资料（BOM、引脚表、模块线序、封装尺寸）和示意图一起给用户，**等用户点头再开始画 KiCad**。这是整个流程里最值得停下来的一步。
 4. **画原理图和 PCB**：具体做法见 [layout-playbook.md](references/layout-playbook.md)。画专项电路（开关电源、射频、高速差分、BGA/DDR、大电流、精密模拟、ESD）前，翻一下 [domain-rules.md](references/domain-rules.md) 对应的章节。
 5. **出板前检查**（下一节）。
-6. **按需交付外壳和报告**：要外壳就用 `pcb-enclosure-blender` 技能，要课程/项目报告就用 `hw-design-report` 技能。
+6. **按需继续**：要写单片机程序用 `mcu-firmware` 技能，要外壳用 `pcb-enclosure-blender`，要课程/项目报告用 `hw-design-report`。
 
 ## 出板前检查
 
