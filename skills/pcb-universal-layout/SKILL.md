@@ -21,9 +21,10 @@ Follow this strict sequence for every new board—**never guess ambiguous specs 
      - **Motors & Actuators**: Plain 2-pin DC motors vs. **6-pin Hall-encoder motors (with A/B quadrature feedback + encoder power)** vs. servos/steppers?
      - **External Sensors & Modules**: Channel count, analog vs. digital output, `3.3V` vs. `5V` logic/supply, display (`I2C OLED` / `SPI TFT`), wireless module, battery (`2S/3S LiPo` vs. `USB 5V`)?
      - **Mechanical & Deliverables**: Target board dimensions, chassis mounting hole pitch, and whether a Blender 3D enclosure is needed?
-1. **Stage 1: LCSC + Datasheet + External Module Verification (First!)**
+1. **Stage 1: LCSC + Datasheet + External Module Verification & Design Plan (Confirmation Gate)**
    - **On-board ICs & Passives**: Verify official MPNs and LCSC C-codes (prefer JLCPCB Basic parts), output `bom_lcsc.csv`, and audit datasheets pin-by-pin (power pins, `5V`-tolerant `FT` ratings, **exact physical package & courtyard dimensions**).
-   - **External Motors / Sensors / Modules**: Verify pinout order, supply voltage, and connector type (`XH2.54` / `PH2.0` / 2.54 mm header) directly from **Taobao / vendor product listings / module silkscreen photos** (e.g. 6-pin Hall-encoder motor `M+ / M- / VCC / GND / A / B`) before locking the schematic.
+   - **External Motors / Sensors / Modules**: Verify pinout order, supply voltage, and connector type (`XH2.54` / `PH2.0` / 2.54 mm header) directly from **Taobao / vendor product listings / module silkscreen photos** (e.g. 6-pin Hall-encoder motor `M+ / M- / VCC / GND / A / B`).
+   - **Mandatory Stop Gate**: In Stage 1, **only write the design Plan and present the verified real specs (BOM, pin mapping, external module pinout, package dimensions) to the user for review—do NOT generate KiCad schematics or PCBs until the user explicitly confirms**.
 2. **Stage 2: Exact-Scale Dimensioned Concept Diagrams (SVG/PNG)**
    - Draw `sch_layout_concept.svg/.png` (functional zones, signal flow, power rails).
    - Draw `pcb_layout_concept.svg/.png` **to true millimeter scale** matching actual board outline and real component footprints (never rough placeholder boxes), complete with **dimension callouts** (board W×H, mounting hole pitch, edge clearances, key IC/connector sizes).
