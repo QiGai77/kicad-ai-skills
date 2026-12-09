@@ -31,8 +31,9 @@ description: 通用 PCB 布局、布线、铺铜、丝印与 DFM 工程方法论
 3. **阶段 3：KiCad 10 原理图与低过孔 PCB**
    - 按 `Step 0` 生成功能分区清晰、零重叠的 `.kicad_sch`，通过 `kicad-cli sch erc`（0 错误）。
    - 按 `Step 1–5` 生成紧凑、45° 清晰走线、极少过孔的 `.kicad_pcb`，通过 `kicad-cli pcb drc --severity-all`（0 违规、0 未连接），导出 `fab/` Gerber+钻孔与 2D/3D 高清渲染图。
-4. **阶段 4：Blender 4.5 外壳（按需）**
-   - 如需要结构外壳，同步 KiCad PCB 尺寸与开孔坐标制作带接口开口、按键柱、导光孔与美化顶盖的 3D 外壳（`.blend` + `.stl` + Cycles 渲染）。
+4. **阶段 4：Blender 4.5 外壳（按需）与 LaTeX 课题设计报告（最终交付）**
+   - **Blender 4.5 外壳（按需）**：如需要结构外壳，同步 KiCad PCB 尺寸与开孔坐标制作带接口开口、按键柱、导光孔与美化顶盖的 3D 外壳（`.blend` + `.stl` + Cycles 渲染）。
+   - **课题设计报告（LaTeX 优先，无 LaTeX 环境则输出 `.docx`）**：全部设计并验收通过后，编写规范的课题设计报告（优先 `report.tex` 并编译生成 `report.pdf`；若本机无 LaTeX 环境，则用 `python-docx` 生成排版规范的 `report.docx`），包含系统方案、器件选型与 BOM 表、原理图与硬件电路分析、PCB 叠层与布线设计、ERC/DRC 校验结果及 2D/3D 实物渲染插图。
 
 ## 错误驱动的自愈经验库（`references/lessons-learned.md`）
 
@@ -148,3 +149,4 @@ description: 通用 PCB 布局、布线、铺铜、丝印与 DFM 工程方法论
 3. **2D 与 3D 目视复核**：
    - 核查去耦电容顺序（“电源 → 电容 → 引脚”）、晶振净空与包地、GND 回流连续性、逐脚丝印清晰度以及整体视觉密度均衡。
 4. **生产制造包**：导出全套 Gerber（`F.Cu`、`B.Cu`、内层、`Mask`、`SilkS`、`Edge.Cuts`）+ Excellon 钻孔文件 + BOM/CPL 坐标文件并检查层对齐。
+5. **课题设计报告（LaTeX / `.docx` 兜底）**：整理全部设计数据、BOM 选型依据、引脚映射、ERC/DRC 报告与原理图/2D/3D 渲染插图，优先生成 `report.tex` 并编译输出 `report.pdf`；若本机无 LaTeX 环境，则生成规范的 `report.docx`。

@@ -30,8 +30,9 @@ Follow this strict sequence for every new board—**never guess ambiguous specs 
    - **Wait for User Confirmation**: Present the **Design Plan + verified specs (BOM, pin mapping, external module pinouts, package dimensions) + concept PNGs** to the user, and **only proceed to Stage 3 (KiCad schematic & PCB) after the user confirms**.
 3. **Stage 3: KiCad 10 Schematic & Low-Via PCB**
    - Generate clean, zero-overlap `.kicad_sch` (`0` ERC errors) and low-via `.kicad_pcb` (`0` DRC violations, `0` unconnected items), plus `fab/` Gerbers + Drill and 2D/3D renders.
-4. **Stage 4: Blender 4.5 Enclosure (On Demand)**
-   - When an enclosure is requested, model `.blend` + `.stl` + Cycles renders aligned to exact KiCad PCB coordinates and cutouts.
+4. **Stage 4: Blender 4.5 Enclosure (On Demand) & LaTeX Project Design Report (Final Deliverable)**
+   - **Blender 4.5 Enclosure (On Demand)**: When an enclosure is requested, model `.blend` + `.stl` + Cycles renders aligned to exact KiCad PCB coordinates and cutouts.
+   - **Course / Project Design Report (LaTeX preferred, `.docx` fallback)**: After all checks pass, write a structured design report (prefer `report.tex` + compiled `report.pdf`; if no LaTeX toolchain is installed locally, generate a clean formatted `report.docx`) covering system architecture, LCSC BOM selection, schematic/circuit analysis, PCB stackup & routing, ERC/DRC results, and embedded 2D/3D renders.
 
 ## Error-Driven Lesson Log (`references/lessons-learned.md`)
 
@@ -147,3 +148,4 @@ Never declare a board ready for fabrication until **all 4 gates pass**:
 3. **Visual 2D & 3D Inspection**:
    - Verify decoupling cap order ("source → cap → pin"), crystal guard/keepout, unbroken GND return path, clear per-pin silkscreen, and balanced visual density.
 4. **Manufacturing Package**: Export Gerbers (`F.Cu`, `B.Cu`, internal layers, `Mask`, `SilkS`, `Edge.Cuts`) + Excellon Drill + BOM/CPL and inspect Gerber layer alignment.
+5. **Project Design Report (LaTeX / `.docx` fallback)**: Compile `report.tex` → `report.pdf` (or generate `report.docx` if no LaTeX environment is available) documenting system design, LCSC BOM, pin mapping, ERC/DRC verification results, and schematic/2D/3D PCB figures.
