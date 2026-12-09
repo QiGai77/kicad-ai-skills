@@ -13,12 +13,17 @@ Design every PCB by **topology, signal flow, return path, and manufacturability*
 
 Before routing domain-specific circuits (switching power, RF antennas, high-speed differentials, BGA/DDR, high-current motor drives, precision analog, ESD protection), read [domain-rules.md](references/domain-rules.md) for the exact circuit-type rules and OSHWHub case studies.
 
-## Standard 4-Stage Engineering Workflow
+## Standard 5-Stage Engineering Workflow
 
-Follow this strict sequence for every new board—**never skip Stages 1 & 2 to jump straight into PCB routing**:
-1. **Stage 1: LCSC Part Verification & Datasheet Audit (First!)**
-   - Verify official MPNs and LCSC C-codes (prefer JLCPCB Basic parts) and output `bom_lcsc.csv`.
-   - Audit official datasheets pin-by-pin (power pins, `5V`-tolerant `FT` ratings, **exact physical package & courtyard dimensions**).
+Follow this strict sequence for every new board—**never guess ambiguous specs or skip verification**:
+0. **Stage 0: Grill & Clarify Requirements First (Never Guess!)**
+   - Before selecting parts or drawing, briefly grill/confirm ambiguous hardware specs with the user:
+     - **Motors & Actuators**: Plain 2-pin DC motors vs. **6-pin Hall-encoder motors (with A/B quadrature feedback + encoder power)** vs. servos/steppers?
+     - **External Sensors & Modules**: Channel count, analog vs. digital output, `3.3V` vs. `5V` logic/supply, display (`I2C OLED` / `SPI TFT`), wireless module, battery (`2S/3S LiPo` vs. `USB 5V`)?
+     - **Mechanical & Deliverables**: Target board dimensions, chassis mounting hole pitch, and whether a Blender 3D enclosure is needed?
+1. **Stage 1: LCSC + Datasheet + External Module Verification (First!)**
+   - **On-board ICs & Passives**: Verify official MPNs and LCSC C-codes (prefer JLCPCB Basic parts), output `bom_lcsc.csv`, and audit datasheets pin-by-pin (power pins, `5V`-tolerant `FT` ratings, **exact physical package & courtyard dimensions**).
+   - **External Motors / Sensors / Modules**: Verify pinout order, supply voltage, and connector type (`XH2.54` / `PH2.0` / 2.54 mm header) directly from **Taobao / vendor product listings / module silkscreen photos** (e.g. 6-pin Hall-encoder motor `M+ / M- / VCC / GND / A / B`) before locking the schematic.
 2. **Stage 2: Exact-Scale Dimensioned Concept Diagrams (SVG/PNG)**
    - Draw `sch_layout_concept.svg/.png` (functional zones, signal flow, power rails).
    - Draw `pcb_layout_concept.svg/.png` **to true millimeter scale** matching actual board outline and real component footprints (never rough placeholder boxes), complete with **dimension callouts** (board W×H, mounting hole pitch, edge clearances, key IC/connector sizes).

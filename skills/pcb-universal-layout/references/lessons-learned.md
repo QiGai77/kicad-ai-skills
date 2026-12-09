@@ -64,3 +64,8 @@
 - **Symptom**: `kicad-cli sch erc` flags power input pins on MCU/LDO/USB connectors as undriven.
 - **Root Cause**: Passive connector pins (`USB-C` `VBUS`/`GND`) or LDO pins don't carry `power_out` attribute, or `PWR_FLAG` is missing on `GND`/`VBUS`/`VCC_3V3`.
 - **Exact Fix**: Place `power:PWR_FLAG` symbols on a clean dedicated ERC flag rail tied to `GND`, `VBUS`, and `VCC_3V3` (never jammed onto connector pins).
+
+### 4.3 `kicad-cli sch erc` fails with `Failed to load schematic` on generated `.kicad_sch`
+- **Symptom**: Parentheses are balanced, yet KiCad 10 refuses to open/parse the generated `.kicad_sch`.
+- **Root Cause**: KiCad 10 `.kicad_sch` strict S-expression rules: 1) `(justify center)` is invalid—omit `justify` for centered text; 2) top-level zone boxes cannot use `(rectangle ...)` (only allowed inside `lib_symbols`)—use a closed `(polyline ...)` and `(bold yes)`; 3) every pin `(name ...)` and `(number ...)` requires `(effects (font (size 1.27 1.27)))`; 4) only attach `PWR_FLAG` to passive-fed rails (not rails already driven by an LDO `power_out` pin).
+- **Exact Fix**: Omit `(justify ...)` for center alignment, use closed `(polyline ...)` for top-level boxes, and include `(effects ...)` inside every pin definition.

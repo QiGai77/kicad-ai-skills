@@ -64,3 +64,8 @@
 - **现象**：`kicad-cli sch erc` 提示 MCU/LDO/USB 接口的电源输入脚未驱动。
 - **根因**：接插件（如 USB-C `VBUS`/`GND`）为 `passive` 属性而非 `power_out`，或电源网络缺少 `PWR_FLAG`。
 - **精确修复**：在独立的干净 ERC 电源标志轨上放置 `power:PWR_FLAG` 并连接至 `GND`、`VBUS`、`VCC_3V3`（不要硬塞在接插件引脚上）。
+
+### 4.3 `kicad-cli sch erc` 报 `加载原理图失败`（脚本生成 `.kicad_sch` 解析失败）
+- **现象**：括号数完全匹配，但 KiCad 10 无法加载脚本生成的 `.kicad_sch`。
+- **根因**：KiCad 10 `.kicad_sch` 严格要求：1) `(justify center)` 非法，居中对齐必须省略 `justify`；2) 顶层分区框不可用 `(rectangle ...)`（仅 `lib_symbols` 内部可用），必须用闭合 `(polyline ...)`，加粗必须用 `(bold yes)`；3) 每个引脚的 `(name ...)` 与 `(number ...)` 内部均须带 `(effects (font (size 1.27 1.27)))`；4) 仅对无 `power_out` 驱动的网络加 `PWR_FLAG`，若 LDO `VO` 已为 `power_out`，再接 `PWR_FLAG` 会报 `pin_to_pin`。
+- **精确修复**：遵守上述 4 条 S-expression 语法规范，居中时省略 `(justify ...)`、顶层方框改用 `(polyline ...)`。
