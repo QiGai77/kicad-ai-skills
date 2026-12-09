@@ -1,4 +1,0 @@
-[mcp_servers.kicad-quality]
-command = "C:\\python3.12.4\\python.exe"
-args = ["C:\\Users\\Lenovo\\Documents\\ChatGPT\\kicad\\mcp\\server.py", "--root", "C:\\Users\\Lenovo\\Documents\\ChatGPT\\kicad", "--cli", "E:\\kicad\\bin\\kicad-cli.exe"]
-startup_timeout_sec = 30

@@ -1,4 +1,7 @@
-"""Read-only stdio MCP + CLI for the KiCad quality preflight prototype."""
+"""Read-only stdio MCP + CLI: kicad-cli ERC/DRC runner and a geometry preflight prototype.
+
+Requires Python 3.11+ (hashlib.file_digest).
+"""
 from __future__ import annotations
 
 import argparse
@@ -9,6 +12,56 @@ import subprocess
 from pathlib import Path
 
 from quality_core import REQUIRED, audit, fingerprint, local_path, read_json
+
+
+def _summarize(items: list) -> dict:
+    by_type, by_sev = {}, {}
+    for v in items:
+        t = v.get("type", "unknown"); sev = v.get("severity", "unknown")
+        by_type[t] = by_type.get(t, 0) + 1
+        by_sev[sev] = by_sev.get(sev, 0) + 1
+    return {"count": len(items), "by_severity": by_sev, "by_type": by_type}
+
+
+def run_check(cli: str, root: Path, kind: str, rel: str, timeout: int = 300) -> dict:
+    """Run kicad-cli ERC/DRC with JSON output and return a compact summary."""
+    import tempfile
+    target = local_path(root, rel)
+    exe = shutil.which(cli)
+    if not exe:
+        return {"ok": False, "error": f"kicad-cli not found: {cli}"}
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "report.json"
+        if kind == "erc":
+            cmd = [exe, "sch", "erc", "--format", "json", "--severity-all", "-o", str(out), str(target)]
+        else:
+            cmd = [exe, "pcb", "drc", "--format", "json", "--severity-all",
+                   "--schematic-parity", "-o", str(out), str(target)]
+        try:
+            run = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, shell=False)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            return {"ok": False, "error": str(exc)}
+        if not out.exists():
+            return {"ok": False, "returncode": run.returncode,
+                    "stderr": run.stderr[-2000:], "stdout": run.stdout[-2000:]}
+        report = json.loads(out.read_text(encoding="utf-8"))
+    if kind == "erc":
+        items = [v for sheet in report.get("sheets", []) for v in sheet.get("violations", [])]
+        result = {"violations": _summarize(items)}
+    else:
+        items = report.get("violations", [])
+        result = {"violations": _summarize(items),
+                  "unconnected_items": _summarize(report.get("unconnected_items", [])),
+                  "schematic_parity": _summarize(report.get("schematic_parity", []))}
+        items = items + report.get("unconnected_items", []) + report.get("schematic_parity", [])
+    errors = sum(1 for v in items if v.get("severity") == "error")
+    result.update({"ok": True, "file": target.relative_to(root).as_posix(),
+                   "errors": errors, "clean": len(items) == 0,
+                   "sample": [{"type": v.get("type"), "severity": v.get("severity"),
+                               "description": v.get("description"),
+                               "items": [i.get("description") for i in v.get("items", [])][:4]}
+                              for v in items[:50]]})
+    return result
 
 
 def main():
@@ -83,6 +136,22 @@ def main():
         It checks same-owner text, long-label bounds and per-sheet/per-side spaces.
         """
         return audit_file(manifest_path)
+
+    @mcp.tool()
+    def quality_run_erc(schematic_path: str) -> dict:
+        """Run `kicad-cli sch erc --severity-all` on a .kicad_sch under root; returns counts by type/severity and up to 50 items."""
+        try:
+            return run_check(args.cli, root, "erc", schematic_path)
+        except (OSError, ValueError) as exc:
+            return {"ok": False, "error": str(exc)}
+
+    @mcp.tool()
+    def quality_run_drc(pcb_path: str) -> dict:
+        """Run `kicad-cli pcb drc --severity-all --schematic-parity` on a .kicad_pcb under root; returns violations, unconnected items and parity issues."""
+        try:
+            return run_check(args.cli, root, "drc", pcb_path)
+        except (OSError, ValueError) as exc:
+            return {"ok": False, "error": str(exc)}
 
     mcp.run(transport="stdio")
     return 0

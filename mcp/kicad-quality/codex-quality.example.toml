@@ -1,0 +1,5 @@
+# Codex config example. Replace the <...> placeholders with your own paths.
+[mcp_servers.kicad-quality]
+command = "<PATH_TO_PYTHON>/python.exe"
+args = ["<PATH_TO_REPO>/mcp/kicad-quality/server.py", "--root", "<YOUR_PROJECTS_ROOT>", "--cli", "<PATH_TO_KICAD_BIN>/kicad-cli.exe"]
+startup_timeout_sec = 30

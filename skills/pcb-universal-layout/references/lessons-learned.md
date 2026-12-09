@@ -1,6 +1,6 @@
 # PCB & Schematic Lessons Learned (Error-Only Reference)
 
-> **Usage Rule**: Do **NOT** read this file before starting a design. Read it **only when an error, DRC/ERC violation, API failure, or layout deadlock occurs**, and append new verified fixes (`Symptom → Root Cause → Exact Fix`) after resolving them.
+> **How to use**: no need to read this at the start. Check it when you hit ERC/DRC errors, API failures or a routing dead end. After solving a new issue, write `Symptom → Cause → Fix` to `lessons-pending.md` in the project folder first; merge it here once confirmed.
 
 ---
 
@@ -48,7 +48,7 @@
 - **Root Cause**: Putting both X-escapes and Y-trunks on the same layer (`B.Cu`), or routing under a QFN EPAD (`3×3` GND via array) at the same Y as the EPAD via row.
 - **Exact Fix**:
   1. Split outer signal trunks cleanly across **`B.Cu` and `In2.Cu`** with `>= 0.47 mm` lane pitch (`0.15 mm` track + `0.25 mm` via radius + `0.07 mm` margin).
-  2. Never route under a QFN EPAD through its GND via rows; cross strictly in the clear gap above/below the via array (or route outside the EPAD).
+  2. Avoid routing under a QFN EPAD through its GND via rows; cross in the clear gap above/below the via array (or route outside the EPAD).
   3. Keep `In1.Cu` as an **unbroken solid `GND` plane** (except inside the `ALL 4L` RF antenna keepout).
 
 ---

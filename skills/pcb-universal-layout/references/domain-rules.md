@@ -30,7 +30,7 @@ Comprehensive rules distilled from 25+ Bilibili hardware tutorials (凡亿教育
   - Calculate exact `50 Ω` trace width for the stackup (typically ~`0.30–0.35 mm` on standard 4L `0.21 mm` prepreg, or coplanar waveguide on 2L). Keep the RF trace short, smooth (curved or `45°` chamfered), and un-stubbed.
 - **Pi-Matching & Shielding Vias**:
   - Place Pi-matching components (`L`/`C`) tightly in-line along the RF path with minimal pad-to-trace discontinuity.
-  - Surround the RF section with a **stitching via fence** ("via wall", spacing `<= λ/10` ≈ `1.5–2.0 mm` for 2.4 GHz) tying top/bottom GND pours to L2 GND.
+  - Surround the RF section with a **stitching via fence** ("via wall", spacing `1.5–3.0 mm` at 2.4 GHz, roughly λ/20 to λ/40 since λ ≈ 60 mm in FR4) tying top/bottom GND pours to L2 GND.
 
 ## 4. High-Speed Differential Pairs (USB 2.0/3.0, Ethernet, MIPI, HDMI)
 - **Impedance & Spacing**:
@@ -39,7 +39,7 @@ Comprehensive rules distilled from 25+ Bilibili hardware tutorials (凡亿教育
 - **Skew & Length Matching**:
   - Keep `D+`/`D-` tightly coupled and symmetrical; match intra-pair skew (e.g., `< 1.25 mm` for USB 2.0 HS, `< 0.5 mm` for MIPI/DDR) using smooth trombone/serpentine meanders placed **near the mismatch source** (not at the far end).
 - **Reference Plane Continuity**:
-  - Never route high-speed differential pairs over a split in the GND/reference plane. If a layer change is unavoidable, place **GND return vias right beside the signal via pair**.
+  - Avoid routing high-speed differential pairs over a split in the GND/reference plane. If a layer change is unavoidable, place **GND return vias right beside the signal via pair**.
 
 ## 5. Multi-Layer BGA & DDR3/DDR4 Boards
 - **Stackup**: Minimum 4 layers (`Sig1 - GND - PWR - Sig2`), preferably 6 layers (`Sig1 - GND - Sig3 - PWR - GND - Sig4`) for DDR3/DDR4.
@@ -68,7 +68,7 @@ Comprehensive rules distilled from 25+ Bilibili hardware tutorials (凡亿教育
 ## 8. Industrial Interfaces & ESD/EMI Protection (RS485, CAN, Ethernet)
 - **"Protection First, Chip Second"**:
   - Signal path order from connector: **Connector → TVS / ESD Diode → Common-Mode Choke → Series Resistors / Caps → Transceiver IC**.
-  - Never route a long stub (`Stub`) to the TVS diode; the main trace must pass **directly across the TVS pad**.
+  - Avoid a long stub (`Stub`) to the TVS diode; the main trace must pass **directly across the TVS pad**.
 - **Isolation & Creepage**:
   - For isolated RS485/CAN/AC mains: maintain required creepage/clearance (`>= 2.5–6 mm` depending on voltage/pollution degree), remove copper under optocouplers/digital isolators on all layers, and add milled slots (`Edge.Cuts`) if needed.
   - Tie `Chassis GND` (shield/PE) to `Signal GND` via `1 nF / 2 kV` Y-cap + `1 MΩ` bleeder or keep TVS return tightly coupled to `Chassis GND`.
@@ -92,7 +92,7 @@ Lessons distilled directly from verified OSHWHub boards and post-mortems:
 - **Logic Analyzers / Portable Instruments (`FX2LP` / `RP2040` / Oscilloscopes)**:
   - Match parallel/high-speed capture bus lengths (`Skew` control) and place input ESD/series-limiting networks right at the probe header before fanning into the IC.
 - **Common Open-Source "Gotchas" to Audit Before Fabrication**:
-  1. **Transient Peak Current**: Never size an LDO by average current alone—`ESP32` Wi-Fi TX peaks hit `500–700 mA` and brown out `150 mA` (`XC6206`) LDOs; use `>= 500 mA` LDO + `10–22 µF` bulk MLCC right at `VDD`.
+  1. **Transient Peak Current**: Don't size an LDO by average current alone—`ESP32` Wi-Fi TX peaks hit `500–700 mA` and brown out `150 mA` (`XC6206`) LDOs; use `>= 500 mA` LDO + `10–22 µF` bulk MLCC right at `VDD`.
   2. **5V Tolerance (`FT`)**: Verify MCU pin `FT` ratings in the datasheet before connecting `5 V` sensors/OLEDs; add level shifters or series protection where non-`FT`.
   3. **USB Type-C `CC1`/`CC2`**: Always include separate `5.1 kΩ` pull-downs on `CC1` and `CC2` (sink), otherwise C-to-C PD cables deliver `0 V`.
   4. **Auto-Reset (`DTR`/`RTS`) Timing**: Keep standard reference transistor/resistor/cap values for `CH340`/`CP2102` auto-download circuits and preserve manual `BOOT`/`RST` buttons as fallback.
