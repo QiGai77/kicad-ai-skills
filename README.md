@@ -1,15 +1,18 @@
 # KiCad AI Skills & MCP Toolkit (`kicad-ai-skills`)
 
-面向 AI Agent（Antigravity / Codex / Claude Code）的 **KiCad 通用原理图与 2/4 层 PCB 设计技能（`pcb-universal-layout`）+ 配套 MCP 工具包**。
+面向 AI Agent（Antigravity / Codex / Claude Code）的 **KiCad 通用原理图与 2/4 层 PCB 设计技能（含中文版与英文版）+ 配套 MCP 工具包**。
 
 ## 核心亮点
 
-1. **按需错误自愈经验库（Error-Driven Lesson Log）**：
-   - 位于 [`skills/pcb-universal-layout/references/lessons-learned.md`](skills/pcb-universal-layout/references/lessons-learned.md)。
+1. **中英双语技能版本（Bilingual Skills）**：
+   - **英文版**：[`skills/pcb-universal-layout/`](skills/pcb-universal-layout/)
+   - **中文版**：[`skills/pcb-universal-layout-zh/`](skills/pcb-universal-layout-zh/)
+2. **按需错误自愈经验库（Error-Driven Lesson Log）**：
+   - 位于 `references/lessons-learned.md`。
    - **设计前不读取**（节省上下文窗口）；**仅在遇到 ERC/DRC 报错、QFN 扇出死锁、KiCad API 异常、铺铜孤岛或丝印碰撞时读取**，直接命中根因与修复方案，并在解决新错误后自动追加沉淀。
-2. **OSHWHub 开源级原理图与 2L/4L PCB 设计规范**：
+3. **OSHWHub 开源级原理图与 2L/4L PCB 设计规范**：
    - 涵盖 `Step 0` 原理图分区/无重叠标注/隐去 BOM 冗余属性/`PWR_FLAG` 独立电源轨，到 `Step 1–5` 4 层叠层、`50 Ω` RF、`90 Ω` USB 差分、0.40 mm QFN 交错扇出、0 DRC 门禁与 Gerber 导出。
-3. **配套 MCP 服务**：
+4. **配套 MCP 服务**：
    - 自带 [`mcp/kicad-quality`](mcp/kicad-quality/)（保守包围盒零重叠几何预检 + SHA-256 工程哈希校验服务）。
    - 提供 [`mcp/mcp_config.example.json`](mcp/mcp_config.example.json) 配置模板（适配 `kicad-quality` 与 `KiCAD-MCP-Server`）。
 
@@ -29,27 +32,33 @@ kicad-ai-skills/
 │       ├── requirements.txt
 │       └── codex-quality.toml
 └── skills/
-    └── pcb-universal-layout/         # 通用 2/4 层 PCB + 开源级原理图方法论 + 按需经验库
+    ├── pcb-universal-layout/         # 英文版：通用 2/4 层 PCB + 开源级原理图 + 按需经验库
+    │   ├── SKILL.md
+    │   └── references/
+    │       ├── domain-rules.md
+    │       └── lessons-learned.md
+    └── pcb-universal-layout-zh/      # 中文版：通用 2/4 层 PCB + 开源级原理图 + 按需经验库
         ├── SKILL.md
         └── references/
-            ├── domain-rules.md       # 射频/USB/开关电源/电机/模拟等专项规则
-            └── lessons-learned.md    # 仅出错时读取与追加的踩坑经验库
+            ├── domain-rules.md
+            └── lessons-learned.md
 ```
 
 ---
 
 ## 快速安装
 
-### 1. 安装 Skill (`pcb-universal-layout`)
-将 `skills/pcb-universal-layout` 复制到你的 Agent 技能目录中：
+### 1. 安装 Skill（按需选择中文版或英文版，或全部安装）
 
 ```powershell
 # Windows (Antigravity / Codex)
+Copy-Item .\skills\pcb-universal-layout-zh "$env:USERPROFILE\.agents\skills\pcb-universal-layout-zh" -Recurse -Force
 Copy-Item .\skills\pcb-universal-layout "$env:USERPROFILE\.agents\skills\pcb-universal-layout" -Recurse -Force
 ```
 
 ```bash
 # macOS / Linux
+cp -r ./skills/pcb-universal-layout-zh ~/.agents/skills/
 cp -r ./skills/pcb-universal-layout ~/.agents/skills/
 ```
 
