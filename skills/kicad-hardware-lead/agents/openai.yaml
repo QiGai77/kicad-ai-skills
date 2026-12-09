@@ -1,6 +1,0 @@
-interface:
-  display_name: "KiCad 高级硬件工程师"
-  short_description: "嵌入式硬件设计与元件、标签、丝印零重叠验收工作流"
-  default_prompt: "使用 $kicad-hardware-lead 设计或检查当前 KiCad 工程，执行元件、标签和丝印零重叠验收，并保留验证证据。"
-policy:
-  allow_implicit_invocation: true
