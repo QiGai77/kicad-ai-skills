@@ -13,6 +13,21 @@ description: 通用 PCB 布局、布线、铺铜、丝印与 DFM 工程方法论
 
 在布线专项电路（开关电源、射频天线、高速差分对、BGA/DDR、大电流电机驱动、精密模拟、ESD 防护）前，请先阅读 [domain-rules.md](references/domain-rules.md) 获取对应电路的硬性规则与立创开源案例。
 
+## 标准四阶段工程流程（Standard 4-Stage Workflow）
+
+在开始任何新板卡设计前，严格按以下顺序推进，**绝不跳过前两步直接画 PCB**：
+1. **阶段 1：立创商城选型与芯片手册核实（最先执行）**
+   - 核实全部核心器件在立创商城（LCSC）的官方型号（MPN）与 C 编号（优先 JLCPCB 基础库），输出 `bom_lcsc.csv`。
+   - 逐脚核对官方数据手册（引脚定义、电源/耐压 `FT` 属性、**真实封装外形与焊盘尺寸**），输出经核实的引脚映射表与封装尺寸表。
+2. **阶段 2：按真实尺寸绘制概念布局图（SVG/PNG）**
+   - 绘制 `sch_layout_concept.svg/.png`（功能分区、信号流向、电源轨规划）。
+   - 绘制 `pcb_layout_concept.svg/.png`：必须**按真实毫米比例匹配板框与各器件实际封装大小**（不可粗略画方块），并标出**板框宽高、安装孔距、关键接口边距与主要器件外形尺寸标注**。
+3. **阶段 3：KiCad 10 原理图与低过孔 PCB**
+   - 按 `Step 0` 生成功能分区清晰、零重叠的 `.kicad_sch`，通过 `kicad-cli sch erc`（0 错误）。
+   - 按 `Step 1–5` 生成紧凑、45° 清晰走线、极少过孔的 `.kicad_pcb`，通过 `kicad-cli pcb drc --severity-all`（0 违规、0 未连接），导出 `fab/` Gerber+钻孔与 2D/3D 高清渲染图。
+4. **阶段 4：Blender 4.5 外壳（按需）**
+   - 如需要结构外壳，同步 KiCad PCB 尺寸与开孔坐标制作带接口开口、按键柱、导光孔与美化顶盖的 3D 外壳（`.blend` + `.stl` + Cycles 渲染）。
+
 ## 错误驱动的自愈经验库（`references/lessons-learned.md`）
 
 - **设计开始前不要读取**——保持初始上下文精简干净。

@@ -13,6 +13,20 @@ Design every PCB by **topology, signal flow, return path, and manufacturability*
 
 Before routing domain-specific circuits (switching power, RF antennas, high-speed differentials, BGA/DDR, high-current motor drives, precision analog, ESD protection), read [domain-rules.md](references/domain-rules.md) for the exact circuit-type rules and OSHWHub case studies.
 
+## Standard 4-Stage Engineering Workflow
+
+Follow this strict sequence for every new board—**never skip Stages 1 & 2 to jump straight into PCB routing**:
+1. **Stage 1: LCSC Part Verification & Datasheet Audit (First!)**
+   - Verify official MPNs and LCSC C-codes (prefer JLCPCB Basic parts) and output `bom_lcsc.csv`.
+   - Audit official datasheets pin-by-pin (power pins, `5V`-tolerant `FT` ratings, **exact physical package & courtyard dimensions**).
+2. **Stage 2: Exact-Scale Dimensioned Concept Diagrams (SVG/PNG)**
+   - Draw `sch_layout_concept.svg/.png` (functional zones, signal flow, power rails).
+   - Draw `pcb_layout_concept.svg/.png` **to true millimeter scale** matching actual board outline and real component footprints (never rough placeholder boxes), complete with **dimension callouts** (board W×H, mounting hole pitch, edge clearances, key IC/connector sizes).
+3. **Stage 3: KiCad 10 Schematic & Low-Via PCB**
+   - Generate clean, zero-overlap `.kicad_sch` (`0` ERC errors) and low-via `.kicad_pcb` (`0` DRC violations, `0` unconnected items), plus `fab/` Gerbers + Drill and 2D/3D renders.
+4. **Stage 4: Blender 4.5 Enclosure (On Demand)**
+   - When an enclosure is requested, model `.blend` + `.stl` + Cycles renders aligned to exact KiCad PCB coordinates and cutouts.
+
 ## Error-Driven Lesson Log (`references/lessons-learned.md`)
 
 - **Do NOT read before starting a design** — keep initial context lean and clean.
