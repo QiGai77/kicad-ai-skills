@@ -1,0 +1,27 @@
+name: kicad-circuit-design
+slug: kicad-circuit-design
+version: 1.2.0
+author: "Caesar"
+description: "KiCad 电路原理图与 PCB 设计。强制「先出设计文档、用户确认后再画图」：无论有无参考文件（PDF/XLS/网表/图片），先产出电路设计文档 md（架构框图/模块划分/选型/电源树/接口分配）供用户确认。确认后生成可直接用 KiCad 打开的 .kicad_sch/.kicad_pcb 项目文件，支持单页原理图与大型多模块层次化原理图（根图纸+子图、层次标签路由、逐子图填充），运行 ERC/DRC 检查，导出 Gerber/BOM/PDF/SVG。"
+category: 技术工程
+triggers:
+  - KiCad
+  - PCB
+  - 原理图
+  - 电路设计
+  - 电路板
+  - ERC
+  - DRC
+  - Gerber
+  - BOM
+  - 层次图
+  - hierarchical
+  - 设计文档
+  - 方案确认
+tags:
+  - 电路设计
+  - PCB
+  - KiCad
+permissions:
+  - 执行本机 KiCad 安装目录下的 kicad-cli 命令行工具
+  - 读写当前工作区内的电路项目文件
