@@ -46,6 +46,7 @@ description: KiCad 原理图与 2/4 层 PCB 设计方法（中文版）。在 Ki
 2. 重新铺铜后跑 `kicad-cli pcb drc --severity-all --schematic-parity`。确认确实完成了原理图一致性检查，错误、未连接和未解决的图板差异均为零。逐项复核警告和排除项，说明保留原因。
 3. 核对 PCB 正反面和 3D 视图中的去耦回路、晶振区、回流路径、接口方向和丝印。标明缺失模型。
 4. 交付生产文件时，复核 Gerber 与钻孔对齐、BOM 和贴片坐标对应关系。
+5. **单独核算电气裕量与装配空间。** 有外部电源入口时先算正常输入、欠压/过压、下游耐压和浪涌的最坏情况，不只看标称值；有插件时检查正反面投影、按压和插拔净空。见 [FieldLog-06 复盘](references/lessons-learned.md#5-fieldlog-06电源裕量机械干涉与交付边界)。分开报告理论设计、KiCad 检查、板厂 DFM 和实物验证，未做不写通过。
 
 配置了 `kicad-quality` 时可用 `quality_run_erc` / `quality_run_drc`。先看 `ok` 和 DRC 的 `parity_checked`，再看各项计数。检查失败或跳过要写明原因。即使 `clean=true`，也要做上述目检。
 
