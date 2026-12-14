@@ -66,6 +66,13 @@
 
 ---
 
+### Compare placements and remove routing jitter
+
+1. Fix mechanical constraints, then compare relative MCU rotations of 0°, 90°, 180° and 270°. Reject collisions and broken critical loops before comparing span, crossings and escape room. Two-pad estimates omit planes, multipoint buses and return paths.
+2. Prefer horizontal, vertical and 45° segments. Inspect short alternating bends, reversals, acute turns and repeated layer changes. Check adjacent channels before moving parts or rerouting bundles. Preserve escapes, intentional tuning and pair spacing.
+3. Trial only eligible GPIO on a copy. Compare endpoints, width, length, bends and vias. The repository's `board_review.py` can try local shortcuts. Discard new shorts, clearances, opens, parity issues and other new findings. If all candidates fail, retain the trace and identify the obstruction.
+4. Inspect both exported copper and silk views at the edit and check the reference plane. Report before/after metrics, baseline findings and networks outside coverage.
+
 ## Step 3: Priority-Ordered Routing (Channel & Bus Thinking)
 
 Use the following routing order as a starting point. Revisit placement if channels become congested.

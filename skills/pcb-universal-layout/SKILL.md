@@ -17,6 +17,13 @@ This skill gives you **ways of thinking and rules of thumb**, not a template. Ev
 - Your first floorplan, IC orientation and routing channels are a **first guess**. When a region starts needing detours, via clusters, or a sliced ground plane, step back and change the root cause: rotate the IC, move a peripheral to another edge, swap compatible pins and back-annotate, or go from 2 to 4 layers. Don't nudge local coordinates forever.
 - A tidy, compact, low-via board is usually the **result** of a good floorplan, not something to force.
 
+## Choose the entry point
+
+- **New board**. Establish interfaces, dimensions, supply and pin map. Show a scaled floorplan for approval. Finish and preview the schematic before PCB work. Stop there for schematic-only requests.
+- **Edit or review**. Work on a copy. Record versions, baseline ERC, refilled DRC, parity and open connections. Preserve unrelated placement and routing. Keep reviews read-only.
+- **Incomplete evidence**. Separate verified facts, inferences and unknowns. Use local libraries and data sheets offline. Flag missing part numbers, stock or module pinouts. Pause if an unknown changes wiring or footprint selection.
+- **Tools**. In the complete repo use `tools/project_review.py` per README. Standalone installations can use the CLI commands below. Explicitly report checks that were unavailable or outside tool coverage.
+
 ## Rough flow
 
 This order saves the most rework, but merge or skip steps to fit the job (tweaking one part on a known reference board doesn't need a full interview).
