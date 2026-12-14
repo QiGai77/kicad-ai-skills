@@ -27,20 +27,20 @@ description: KiCad 原理图与 2/4 层 PCB 设计方法（中文版）。在 Ki
 3. **出方案，给用户看**：
    - 画原理图分区示意（功能块、信号走向、电源轨）和 PCB 布局示意。布局示意最好按真实毫米比例，标出板框尺寸、孔距、主要接口和器件外形，这样用户一眼能看出放不放得下。
    - 把方案、查实的资料（BOM、引脚表、模块线序、封装尺寸）和示意图一起给用户，**等用户点头再开始画 KiCad**。这是整个流程里最值得停下来的一步。
-4. **画原理图和 PCB**：具体做法见 [layout-playbook.md](references/layout-playbook.md)。画专项电路（开关电源、射频、高速差分、BGA/DDR、大电流、精密模拟、ESD）前，翻一下 [domain-rules.md](references/domain-rules.md) 对应的章节。
+4. **把功能分区画进原生原理图，再做 PCB**：新设计按已确认的方案，在 `.kicad_sch` 中用可编辑的图形框和标题组织功能块（如电源、主控、时钟与复位、调试、扩展）。已有工程沿用原有分区或层级页，局部改动保留无关布局。导出全页图，核对各区器件、跨区网络名和标注，再进入 PCB 布局。画法和可用的 KiCad 示例见 [layout-playbook.md](references/layout-playbook.md)。涉及开关电源、射频、高速差分、BGA/DDR、大电流、精密模拟、ESD 时，先看 [domain-rules.md](references/domain-rules.md) 对应章节。
 5. **出板前检查**（下一节）。
 6. **按需继续**：要写单片机程序用 `mcu-firmware` 技能，要外壳用 `pcb-enclosure-blender`，要课程/项目报告用 `hw-design-report`。
 
 ## 出板前检查
 
-这几项过了再说“可以下单打板”，因为它们是工具能客观判断的：
+按交付范围报告实际跑过的检查、结果和未验证项。仅交付原理图时无需生成 PCB 或生产文件。
 
-1. `kicad-cli sch erc` 没有错误。
-2. `kicad-cli pcb drc --severity-all` 没有错误、没有未连接；死铜（`isolated_copper`）和丝印压焊盘（`silk_over_copper`）尽量清干净，留着的话说明原因。
-3. 导出 2D/3D 图自己看一遍：去耦电容是不是“电源 → 电容 → 引脚”、晶振周围干不干净、地回流有没有被切断、丝印能不能看懂。
-4. Gerber + 钻孔 + BOM/坐标文件导出，并检查各层是否对齐。
+1. 在工程根原理图上跑 `kicad-cli sch erc --severity-all`，解决错误。逐页看导出的 PDF 或 SVG，确认分区框、标题、位号、参数和导线互不遮挡。
+2. 重新铺铜后跑 `kicad-cli pcb drc --severity-all --schematic-parity`。确认确实完成了原理图一致性检查，错误、未连接和未解决的图板差异均为零。逐项复核警告和排除项，说明保留原因。
+3. 核对 PCB 正反面和 3D 视图中的去耦回路、晶振区、回流路径、接口方向和丝印。标明缺失模型。
+4. 交付生产文件时，复核 Gerber 与钻孔对齐、BOM 和贴片坐标对应关系。
 
-配了 `kicad-quality` MCP 的话，可以直接调 `quality_run_erc` / `quality_run_drc` 拿到结构化结果。
+配置了 `kicad-quality` 时可用 `quality_run_erc` / `quality_run_drc`。先看 `ok` 和 DRC 的 `parity_checked`，再看各项计数。检查失败或跳过要写明原因。即使 `clean=true`，也要做上述目检。
 
 ## 踩坑记录（`references/lessons-learned.md`）
 

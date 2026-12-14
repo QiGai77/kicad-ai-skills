@@ -1,6 +1,8 @@
 ---
 name: pcb-universal-layout
-description: KiCad schematic and 2/4-layer PCB design method (English). Use when designing, reviewing, reworking, or debugging a PCB in KiCad, EasyEDA Pro, or tscircuit: MCU core boards, DC-DC/PD power, ESP32/RF, USB/Ethernet/DDR high-speed boards, motor drivers, BMS, mixed-signal analog. For MCU firmware see mcu-firmware; for enclosures see pcb-enclosure-blender; for a write-up see hw-design-report.
+description: >-
+  KiCad schematic and 2/4-layer PCB design method (English). Use when designing, reviewing, reworking, or debugging a PCB in KiCad, EasyEDA Pro, or tscircuit:
+  MCU core boards, DC-DC/PD power, ESP32/RF, USB/Ethernet/DDR high-speed boards, motor drivers, BMS, mixed-signal analog. For MCU firmware see mcu-firmware; for enclosures see pcb-enclosure-blender; for a write-up see hw-design-report.
 ---
 
 # PCB Design Method
@@ -29,20 +31,20 @@ This order saves the most rework, but merge or skip steps to fit the job (tweaki
 3. **Propose and show the user**:
    - Sketch the schematic zones (blocks, signal flow, power rails) and a PCB floorplan, ideally to true mm scale with board size, hole pitch, key connectors and part outlines, so the user can see at a glance whether it fits.
    - Share the plan, verified data (BOM, pin map, module pinouts, package sizes) and sketches, and **wait for the user's go-ahead before drawing in KiCad**. This is the one step most worth pausing on.
-4. **Draw schematic and PCB**: see [layout-playbook.md](references/layout-playbook.md). Before special circuits (switching power, RF, high-speed pairs, BGA/DDR, high current, precision analog, ESD), skim the matching section of [domain-rules.md](references/domain-rules.md).
+4. **Carry the functional blocks into the native schematic before PCB layout**. For a new design, draw editable frames and headings in `.kicad_sch` for the agreed blocks (e.g. power, MCU, clocks and reset, debug, expansion). Keep existing divisions or hierarchical sheets and preserve unrelated layout on local edits. Export each page and review component grouping, cross-block net names and annotations. See [layout-playbook.md](references/layout-playbook.md) for a working KiCad example. Before switching power, RF, high-speed pairs, BGA/DDR, high current, precision analog or ESD work, check the relevant section of [domain-rules.md](references/domain-rules.md).
 5. **Pre-fab checks** (next section).
 6. **Optional next steps**: firmware via `mcu-firmware`, enclosure via `pcb-enclosure-blender`, course/project report via `hw-design-report`.
 
 ## Pre-fab checks
 
-Get these clean before calling the board ready to order, since a tool can judge them objectively:
+Report checks actually run, results and gaps for the requested deliverables. A schematic-only job needs no PCB or fabrication files.
 
-1. `kicad-cli sch erc` reports no errors.
-2. `kicad-cli pcb drc --severity-all` reports no errors and no unconnected items; clear `isolated_copper` and `silk_over_copper` where you can, and explain any you keep.
-3. Look at the 2D/3D renders yourself: decoupling goes source → cap → pin, the crystal area is clean, ground return isn't cut, silkscreen is readable.
-4. Export Gerbers + drill + BOM/CPL and check layer alignment.
+1. Run `kicad-cli sch erc --severity-all` on the root schematic and resolve errors. Review each exported PDF or SVG page for collisions between frames, titles, references, values and wires.
+2. Refill zones and run `kicad-cli pcb drc --severity-all --schematic-parity`. Verify that parity ran. Resolve errors, unconnected items and schematic/PCB differences. Review warnings and exclusions and justify any retained.
+3. Inspect both sides and 3D views for decoupling loops, the crystal area, return paths, connector orientation and legible silkscreen. Identify missing models.
+4. For fabrication output, check Gerber and drill alignment and reconcile the BOM with placement data.
 
-With the `kicad-quality` MCP configured, `quality_run_erc` / `quality_run_drc` return structured results.
+With `kicad-quality`, use `quality_run_erc` / `quality_run_drc`. Check `ok` and DRC's `parity_checked` before interpreting counts. Explain failed or skipped checks. Review visuals even when `clean=true`.
 
 ## Lessons log (`references/lessons-learned.md`)
 

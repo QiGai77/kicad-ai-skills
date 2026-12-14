@@ -16,8 +16,8 @@ Comprehensive rules distilled from 25+ Bilibili hardware tutorials (凡亿教育
 
 ## 2. USB Type-C PD Fast Charge & BMS / Battery Protection
 - **Type-C Interface**:
-  - Always place `5.1 kΩ` pull-downs on `CC1` and `CC2` separately to `GND` (device/sink) so PD chargers output 5 V reliably. Keep `CC1`/`CC2` traces short and away from `SW` noise.
-  - Size `VBUS` for target PD profile (`20 V / 5 A` requires wide pours, `2 oz` copper or `F.Mask` solder-window + multi-via stitching).
+  - Identify the port role first. On a passive 5 V sink receptacle, pull `CC1` and `CC2` down separately with `5.1 kΩ` each. For a Type-C or PD controller, check integrated Rd and dead-battery wiring before adding resistors. See [TI’s CC guide](https://www.ti.com/lit/an/sdaa284/sdaa284.pdf) and [STUSB4500 §3.5](https://www.st.com/resource/en/datasheet/stusb4500.pdf).
+  - Limit the load to the advertised or negotiated supply. Check the `VBUS` path against copper thickness, temperature rise, voltage drop and connector ratings.
 - **Current Sense (Kelvin / 4-Wire Routing)**:
   - Route `CS+` / `CS-` from the **inner edges** of the shunt resistor pads as a tight differential pair directly to the BMS/charger IC—never tap off the high-current main bus.
 - **Power MOSFET Thermal Design**:
@@ -70,8 +70,8 @@ Comprehensive rules distilled from 25+ Bilibili hardware tutorials (凡亿教育
   - Signal path order from connector: **Connector → TVS / ESD Diode → Common-Mode Choke → Series Resistors / Caps → Transceiver IC**.
   - Avoid a long stub (`Stub`) to the TVS diode; the main trace must pass **directly across the TVS pad**.
 - **Isolation & Creepage**:
-  - For isolated RS485/CAN/AC mains: maintain required creepage/clearance (`>= 2.5–6 mm` depending on voltage/pollution degree), remove copper under optocouplers/digital isolators on all layers, and add milled slots (`Edge.Cuts`) if needed.
-  - Tie `Chassis GND` (shield/PE) to `Signal GND` via `1 nF / 2 kV` Y-cap + `1 MΩ` bleeder or keep TVS return tightly coupled to `Chassis GND`.
+  - For isolated interfaces and mains, identify the applicable product standard and insulation class. Determine creepage and clearance separately using working and impulse voltages, pollution degree, material group and altitude. See [TI’s insulation guide](https://www.ti.com/lit/ml/slup421/slup421.pdf).
+  - Distinguish protective earth, chassis and signal ground. Review voltage ratings, safety approvals and leakage current for any component bridging the barrier. Flag missing inputs and leave distances and coupling values unresolved until verified.
 
 ## 9. OSHWHub Production Aesthetics, Thermal & Mechanical Craft
 - **Enclosure & Mechanical Co-Design**:
@@ -92,8 +92,8 @@ Lessons distilled directly from verified OSHWHub boards and post-mortems:
 - **Logic Analyzers / Portable Instruments (`FX2LP` / `RP2040` / Oscilloscopes)**:
   - Match parallel/high-speed capture bus lengths (`Skew` control) and place input ESD/series-limiting networks right at the probe header before fanning into the IC.
 - **Common Open-Source "Gotchas" to Audit Before Fabrication**:
-  1. **Transient Peak Current**: Don't size an LDO by average current alone—`ESP32` Wi-Fi TX peaks hit `500–700 mA` and brown out `150 mA` (`XC6206`) LDOs; use `>= 500 mA` LDO + `10–22 µF` bulk MLCC right at `VDD`.
-  2. **5V Tolerance (`FT`)**: Verify MCU pin `FT` ratings in the datasheet before connecting `5 V` sensors/OLEDs; add level shifters or series protection where non-`FT`.
-  3. **USB Type-C `CC1`/`CC2`**: Always include separate `5.1 kΩ` pull-downs on `CC1` and `CC2` (sink), otherwise C-to-C PD cables deliver `0 V`.
+  1. **Supply transients**. Check concurrent peak loads, dropout and temperature rise. For the [original ESP32 on a single supply](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32/schematic-checklist.html), Espressif recommends 3.3 V with at least 500 mA capacity and at least 10 µF at the main power entrance. Check the specific device guide for other variants.
+  2. **Logic levels**. Check input thresholds, voltage limits, supply states and pull-up rails. Verify STM32 FT by pin and mode, as in [AN4899 §5.2](https://www.st.com/resource/en/application_note/an4899-guidelines-for-gpio-hardware-settings-and-lowpower-consumption-on-stm32-mcus-stmicroelectronics.pdf). Use suitable level translation when needed. A series resistor alone does not guarantee compliant levels.
+  3. **USB Type-C**. Verify CC terminations per section 2. Check power and any data connection in both orientations.
   4. **Auto-Reset (`DTR`/`RTS`) Timing**: Keep standard reference transistor/resistor/cap values for `CH340`/`CP2102` auto-download circuits and preserve manual `BOOT`/`RST` buttons as fallback.
   5. **3D Collision & BOM Availability**: Check 3D height interference (headers vs. Type-C vs. battery connectors vs. enclosure walls) and verify LCSC stock before locking footprints.

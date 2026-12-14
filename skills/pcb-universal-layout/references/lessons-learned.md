@@ -60,12 +60,14 @@
 - **Root Cause**: `power:*` library symbol definitions had `pin_names` and `pin_numbers` visible.
 - **Exact Fix**: Set `(pin_numbers hide)` and `(pin_names (offset 0) hide)` on all `power:*` symbols, and hide `LCSC` / `MPN` property text on the schematic canvas while keeping them in the data for BOM export.
 
-### 4.2 ERC `pin_not_driven` / `power_pin_not_driven` on `VBUS` or `VCC_3V3`
-- **Symptom**: `kicad-cli sch erc` flags power input pins on MCU/LDO/USB connectors as undriven.
-- **Root Cause**: Passive connector pins (`USB-C` `VBUS`/`GND`) or LDO pins don't carry `power_out` attribute, or `PWR_FLAG` is missing on `GND`/`VBUS`/`VCC_3V3`.
-- **Exact Fix**: Place `power:PWR_FLAG` symbols on a clean dedicated ERC flag rail tied to `GND`, `VBUS`, and `VCC_3V3` (never jammed onto connector pins).
+### 4.2 Undriven power inputs or `pin_to_pin` after adding a flag
+- **Diagnose** the real supply by highlighting the net. Passive connector pins do not declare a supply. Filters may separate nets. For ordinary `pin_not_driven` findings, also check broken connections and signal direction.
+- **Fix** by connecting [`PWR_FLAG`](https://docs.kicad.org/10.0/en/eeschema/eeschema.html#pwr_flag) only to a verified supply net lacking a power output. The flag is a power output itself. Remove redundant flags on rails driven by an LDO's `power_out` pin and rerun ERC.
 
-### 4.3 `kicad-cli sch erc` fails with `Failed to load schematic` on generated `.kicad_sch`
-- **Symptom**: Parentheses are balanced, yet KiCad 10 refuses to open/parse the generated `.kicad_sch`.
-- **Root Cause**: KiCad 10 `.kicad_sch` strict S-expression rules: 1) `(justify center)` is invalid—omit `justify` for centered text; 2) top-level zone boxes cannot use `(rectangle ...)` (only allowed inside `lib_symbols`)—use a closed `(polyline ...)` and `(bold yes)`; 3) every pin `(name ...)` and `(number ...)` requires `(effects (font (size 1.27 1.27)))`; 4) only attach `PWR_FLAG` to passive-fed rails (not rails already driven by an LDO `power_out` pin).
-- **Exact Fix**: Omit `(justify ...)` for center alignment, use closed `(polyline ...)` for top-level boxes, and include `(effects ...)` inside every pin definition.
+### 4.3 Generated schematics fail to load or lack section frames
+- **Diagnose** the first invalid field using the CLI line and column. Balanced parentheses alone cannot validate the file. Omit `justify` for centered text instead of writing `(justify center)`.
+- **Fix** by placing the graphic and title at sheet level as in the [section example](layout-playbook.md). KiCad 10.0.8 accepts both top-level `rectangle` and closed `polyline` objects. Run ERC to check loading and export SVG to confirm visibility.
+
+### 4.4 Empty parity list when DRC skipped the comparison
+- **Symptom**. With the matching schematic missing, KiCad 10.0.8 can return exit code 0, an empty `schematic_parity` and a diagnostic on stderr.
+- **Fix**. Check that the matching root schematic in the board directory loads and is fully annotated. Rerun with `--schematic-parity`. If it fails, retain board findings and mark parity as unverified.
