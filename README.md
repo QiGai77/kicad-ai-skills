@@ -9,7 +9,7 @@
 - **`pcb-enclosure-blender`**：按 PCB 尺寸做 Blender 外壳（按需）。
 - **`hw-design-report`**：课程/课题设计报告（LaTeX 优先，没有就出 .docx）。
 - **踩坑记录**：`references/lessons-learned.md`，出错时才读；新经验先写到工程目录的 `lessons-pending.md`，确认后再合并。
-- **`mcp/kicad-quality`**：`quality_run_erc` / `quality_run_drc` 直接调 `kicad-cli` 输出结构化结果；另有一个只读的几何包围盒预检原型（还没有原生几何提取，见 `SCHEMA.md`）。
+- **`mcp/kicad-quality`**：`quality_run_erc` / `quality_run_drc` 直接调 `kicad-cli` 输出结构化结果；支持独立命令行。另有[几何包围盒预检](mcp/kicad-quality/SCHEMA.md)，需要调用方提供几何数据。
 
 中文版是主版本，英文版跟着它改；两者不一致时以中文为准。
 
@@ -20,6 +20,7 @@
 ```text
 kicad-ai-skills/
 ├── README.md
+├── tests/                            # 自动化测试
 ├── mcp/
 │   ├── mcp_config.example.json
 │   └── kicad-quality/
@@ -44,21 +45,79 @@ kicad-ai-skills/
 
 ## 快速安装
 
-### 1. 安装 Skill（按需选择中文版或英文版，或全部安装）
+### 1. 安装技能
+
+先进入仓库根目录。以下命令把全部技能复制到当前用户的 `.agents/skills`，覆盖同名文件。若本地改过，请先备份。只需中文版时可单独复制 `skills/pcb-universal-layout-zh` 整个目录，保留 `references/`。其他客户端按其技能搜索路径调整目标目录。
 
 ```powershell
-# Windows (Antigravity / Codex)
-Copy-Item .\skills\* "$env:USERPROFILE\.agents\skills\" -Recurse -Force
+# Windows PowerShell
+$dest = Join-Path $HOME ".agents/skills"
+New-Item -ItemType Directory -Force -Path $dest | Out-Null
+Copy-Item -Path ".\skills\*" -Destination $dest -Recurse -Force
 ```
 
 ```bash
 # macOS / Linux
-cp -r ./skills/* ~/.agents/skills/
+mkdir -p "$HOME/.agents/skills"
+cp -R ./skills/* "$HOME/.agents/skills/"
 ```
 
-### 2. 配置 MCP (`kicad-quality` + `kicad`)
-1. 安装 `kicad-quality` 依赖（需要 Python 3.11+）：
-   ```bash
-   pip install -r mcp/kicad-quality/requirements.txt
-   ```
-2. 参考 [`mcp/mcp_config.example.json`](mcp/mcp_config.example.json)，将配置合并到你的 `mcp_config.json`（Codex 用户参考 `codex-quality.example.toml`），并将 `<PATH_TO_...>` 替换为本机 `kicad-cli.exe`、`python.exe` 与工程目录路径。
+从零画板时，先展示原理图分区和按尺寸绘制的 PCB 布局草图。用户确认后，把功能框和标题画进原生原理图，再导出逐页检查。[中文画法参考](skills/pcb-universal-layout-zh/references/layout-playbook.md)附带可编辑的 KiCad 分区示例。
+
+### 2. 直接运行检查
+
+需要 Python 3.11+ 和支持 JSON 报告与原理图一致性检查的 [KiCad CLI](https://docs.kicad.org/10.0/en/cli/cli.html)。以下命令无需安装 MCP。把 `./project` 换成工程目录，把文件名换成相对该目录的路径。若找不到 `kicad-cli`，可追加 `--cli "可执行文件完整路径"` 或设置 `KICAD_CLI`。
+
+```bash
+python mcp/kicad-quality/server.py --root ./project --erc board.kicad_sch
+python mcp/kicad-quality/server.py --root ./project --drc board.kicad_pcb
+```
+
+检查前保存工程并更新铺铜。DRC 同时检查同目录同名的根原理图。工具不传 `--save-board`，KiCad 运行时可能更新本地状态文件 `.kicad_prl`。需要原目录完全不变时请在工程副本上运行。
+
+| ERC / DRC 退出码 | JSON 结果 | 含义 |
+| --- | --- | --- |
+| 0 | `ok=true`，`clean=true` | 已完成，报告中没有条目 |
+| 1 | `ok=true`，`clean=false` | 已完成，有错误、警告、排除项、未连接或图板差异 |
+| 2 | `ok=false`，`clean=false` | 检查未完成或结果无法确认，查看 `error` 和可用的诊断输出 |
+
+- DRC 应先看 `parity_checked`。仅有空的 `schematic_parity` 列表无法证明执行过一致性检查。若缺少原理图或 KiCad 向标准错误流写入诊断信息，工具保守地标为未确认，能解析的部分计数仍会返回。
+- `errors` 只统计未排除的错误。各组 `count` 和 `by_severity` 保留原始统计，`excluded` 单列排除数。若 KiCad 提供了忽略规则，可在 `ignored_checks` 查看。样例最多 50 条。
+- 几何预检另用 `--audit manifest.json`，沿用退出码 0（预检通过）和 2（阻断）。所有检查都不能替代工程目检与生产审核。
+
+### 3. 配置 MCP（可选）
+
+```bash
+python -m pip install -r mcp/kicad-quality/requirements.txt
+```
+
+将 [JSON 示例](mcp/mcp_config.example.json) 中的 `kicad-quality` 或 [Codex TOML 示例](mcp/kicad-quality/codex-quality.example.toml) 合并到客户端配置。把占位符换成绝对路径，使用安装了依赖的 Python 解释器。JSON 中另一个 `kicad` 服务需要独立安装的 Node.js 项目，仅使用质量检查时可省略。连接后运行 `quality_doctor` 核对工程根目录和 CLI 版本。
+
+### 运行测试
+
+```bash
+python -m pip install -r mcp/kicad-quality/requirements.txt PyYAML
+python -m unittest discover -s tests -v
+```
+
+测试覆盖技能元数据、MCP 标准输入输出、报告解析和几何预检。本机可用 KiCad CLI 时还会将文档中的分区示例写入临时原理图，运行 ERC、导出 SVG，并对比有无同名原理图时的 DRC 结果。未检测到 CLI 时跳过原生测试。以下扩展工具测试另需 tools/requirements.txt，实板工程回归需按下方链接生成报告。
+
+## 从原理图到工程复核
+
+使用 KiCad 10、Python 3.11+，在仓库根目录执行。先准备只含当前项目的独立文件夹，同名的工程、根原理图和 PCB 放在同一层。输出选择项目外尚不存在的目录。程序复制整个工程目录，保留源文件，输出目录可能含私有库和项目资料，分享前先检查。
+
+```bash
+python -m pip install -r tools/requirements.txt
+python tools/project_review.py ./board/board.kicad_pro ./review --ref U1
+```
+
+- **原理图**。在 `sheet/` 中逐页看 PDF 和 PNG，查看 `review.json` 中的疑似文字遮挡。可用 `--frames sections.json` 向副本的根页插入有标题的虚线图形框，插入前后对比 XML 网表中的引脚、网络和类型。每项为 `["区名", 左, 上, 右, 下]`，单位 mm，按自己的图纸确定边界。仅做这一步可执行 `python tools/sheet_review.py ./board/board.kicad_sch ./sheet-review`。
+- **布局**。用 `--ref` 指定主控，比较四种相对朝向下双焊盘网络的平面连线总长与严格交叉数。只估算飞线，不旋转实板。大型工程按双焊盘网络数进行两两比较。
+- **布线**。默认只分析。确认网络允许改动后，按实际网络名逐条追加 `--try-net /PA10`。在 `routes/` 副本上进行局部 A* 搜索，优先减少拐点并限制长度。每个方案都重新铺铜并检查 DRC 与一致性，若产生新诊断则撤回。检查标识包括类型、严重性、描述、排除状态和对象 UUID。最终需人工复核改线、铺铜、回流和信号完整性。
+- **交接**。固件读取 `sheet/pinmap.csv` 并检查引脚复用。外壳使用 `board.step` 裸板定位，另行核实器件高度。报告使用 `bom.csv`、`F.svg`、`B.svg`、原始规则报告和 `review.md`。B 面按俯视图显示。检查无发现返回 0，有发现返回 1，运行失败返回 2。输出不提供生产放行结论。
+
+### 工具边界
+
+- PDF 文字检查使用可提取的词框，交叠达到较小词框面积的 35% 时提示。完全相同的重复词框单列计数。只检查新分区框与根页文字的交叉，不会自动识别全部导线、符号图形与已有边框。标题和框由脚本插入，元件位置不自动调整。
+- 自动试线只适用于明确选择的普通双焊盘信号。同层、同宽、无分支、无过孔、无圆弧、未锁定且两端在焊盘中心附近的短链才会参与。禁止用于电源、时钟、差分、等长或特殊阻抗网络。搜索沿既有锚点扩展水平、垂直和 45° 连接，可调整不超过 0.25 mm 的端部短线。每网最多 100 个路径点、1500 次队列弹出和 8 个候选。不能代替整板自动布线或多网协商。
+- [Blue Pill 实测与复现](benchmarks/bluepill/README.md)包含分区输入、试线结果和未解决问题。示例只针对指定工程。参考了 [kicad-happy 的证据记录方法](https://github.com/aklofas/kicad-happy/blob/6b9767e19979cdef91631573753b1547efdbeab9/skills/kicad/SKILL.md)，工具在本仓库独立实现。

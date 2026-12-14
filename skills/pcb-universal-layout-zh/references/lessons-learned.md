@@ -60,12 +60,14 @@
 - **根因**：`power:*` 库符号定义中的 `pin_names` 和 `pin_numbers` 默认未隐藏。
 - **精确修复**：为所有 `power:*` 符号设置 `(pin_numbers hide)` 与 `(pin_names (offset 0) hide)`，并在画布上隐藏 `LCSC` / `MPN` 属性文本（保留在数据中供导出 BOM）。
 
-### 4.2 `VBUS` 或 `VCC_3V3` 报 ERC `pin_not_driven` / `power_pin_not_driven`
-- **现象**：`kicad-cli sch erc` 提示 MCU/LDO/USB 接口的电源输入脚未驱动。
-- **根因**：接插件（如 USB-C `VBUS`/`GND`）为 `passive` 属性而非 `power_out`，或电源网络缺少 `PWR_FLAG`。
-- **精确修复**：在独立的干净 ERC 电源标志轨上放置 `power:PWR_FLAG` 并连接至 `GND`、`VBUS`、`VCC_3V3`（不要硬塞在接插件引脚上）。
+### 4.2 电源输入未驱动或增加标志后报 `pin_to_pin`
+- **定位**：先高亮整条网，核实电源从哪里来。接插件的被动引脚不会声明供电，滤波器两侧也可能是不同网络。普通 `pin_not_driven` 还要排查断线或信号方向。
+- **修复**：仅给确认有实际供电、缺少电源输出的网络接入 [`PWR_FLAG`](https://docs.kicad.org/10.0/en/eeschema/eeschema.html#pwr_flag)。它本身就是电源输出。若 LDO 的 `VO` 已是 `power_out`，移除该网多余的标志，重新跑 ERC。
 
-### 4.3 `kicad-cli sch erc` 报 `加载原理图失败`（脚本生成 `.kicad_sch` 解析失败）
-- **现象**：括号数完全匹配，但 KiCad 10 无法加载脚本生成的 `.kicad_sch`。
-- **根因**：KiCad 10 `.kicad_sch` 严格要求：1) `(justify center)` 非法，居中对齐必须省略 `justify`；2) 顶层分区框不可用 `(rectangle ...)`（仅 `lib_symbols` 内部可用），必须用闭合 `(polyline ...)`，加粗必须用 `(bold yes)`；3) 每个引脚的 `(name ...)` 与 `(number ...)` 内部均须带 `(effects (font (size 1.27 1.27)))`；4) 仅对无 `power_out` 驱动的网络加 `PWR_FLAG`，若 LDO `VO` 已为 `power_out`，再接 `PWR_FLAG` 会报 `pin_to_pin`。
-- **精确修复**：遵守上述 4 条 S-expression 语法规范，居中时省略 `(justify ...)`、顶层方框改用 `(polyline ...)`。
+### 4.3 生成的原理图无法加载或没有分区框
+- **定位**：按 CLI 报告的行列查找第一个非法字段。括号配平无法保证语法正确。居中文字可省略 `justify`，不要写 `(justify center)`。
+- **修复**：KiCad 10.0.8 实测支持顶层 `rectangle` 和闭合 `polyline`。参考 [分区示例](layout-playbook.md)，把框和标题放在图纸层级。先用 ERC 验证可读，再导出 SVG 确认图上实际可见。
+
+### 4.4 DRC 显示零差异，但未执行原理图一致性检查
+- **现象**：缺少同名原理图时，KiCad 10.0.8 可能仍返回退出码 0 和空的 `schematic_parity`，错误写在标准错误流。
+- **修复**：检查同目录同名的根原理图能否加载、位号是否完整，再用 `--schematic-parity` 重跑。检查失败时保留已有 DRC 发现，单独标明一致性未验证。

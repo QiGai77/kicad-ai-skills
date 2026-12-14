@@ -1,4 +1,4 @@
-"""Read-only stdio MCP + CLI: kicad-cli ERC/DRC runner and a geometry preflight prototype.
+"""Stdio MCP + CLI: kicad-cli ERC/DRC runner and a geometry preflight prototype.
 
 Requires Python 3.11+ (hashlib.file_digest).
 """
@@ -9,58 +9,123 @@ import json
 import os
 import shutil
 import subprocess
+import sys
+import tempfile
 from pathlib import Path
+from typing import Any
 
-from quality_core import REQUIRED, audit, fingerprint, local_path, read_json
+from quality_core import KINDS, MAX_CONFLICTS, REQUIRED, audit, fingerprint, local_path, read_json
 
 
-def _summarize(items: list) -> dict:
-    by_type, by_sev = {}, {}
-    for v in items:
-        t = v.get("type", "unknown"); sev = v.get("severity", "unknown")
-        by_type[t] = by_type.get(t, 0) + 1
-        by_sev[sev] = by_sev.get(sev, 0) + 1
-    return {"count": len(items), "by_severity": by_sev, "by_type": by_type}
+def _objects(section: dict, key: str) -> list[dict]:
+    values = section.get(key)
+    if not isinstance(values, list) or any(not isinstance(v, dict) for v in values):
+        raise ValueError(f"expected an array of objects in {key}")
+    return values
+
+
+def _summarize_report(kind: str, report: dict) -> dict:
+    """Require all requested sections. Missing checks are not zero findings."""
+    if "included_severities" in report:
+        levels = report["included_severities"]
+        if not isinstance(levels, list) or not all(
+            level in levels for level in ("error", "warning", "exclusion")
+        ):
+            raise ValueError("report does not include all requested severities")
+
+    if kind == "erc":
+        sheets = _objects(report, "sheets")
+        if not sheets:
+            raise ValueError("ERC report has no sheets")
+        sections = [("violations", sheet.get("path"), _objects(sheet, "violations"))
+                    for sheet in sheets]
+    else:
+        sections = [(key, None, _objects(report, key))
+                    for key in ("violations", "unconnected_items", "schematic_parity")]
+
+    result = {"errors": 0, "excluded": 0, "sample": [], "clean": True}
+    for key, sheet, entries in sections:
+        summary = result.setdefault(key, {"count": 0, "by_severity": {}, "by_type": {}})
+        for entry in entries:
+            code, severity = entry.get("type"), entry.get("severity")
+            if not isinstance(code, str) or not code or severity not in ("error", "warning", "exclusion"):
+                raise ValueError(f"invalid finding in {key}")
+            if not isinstance(entry.get("excluded", False), bool):
+                raise ValueError(f"invalid exclusion flag in {key}")
+            excluded = entry.get("excluded", False) or severity == "exclusion"
+            items = _objects(entry, "items")
+            result["clean"] = False
+            result["errors"] += severity == "error" and not excluded
+            result["excluded"] += excluded
+            summary["count"] += 1
+            for field, value in (("by_type", code), ("by_severity", severity)):
+                counts = summary[field]
+                counts[value] = counts.get(value, 0) + 1
+            if len(result["sample"]) < 50:
+                sample = {"section": key, "type": code, "severity": severity, "excluded": excluded,
+                          "description": entry.get("description"),
+                          "items": [i.get("description") for i in items[:4]]}
+                if sheet is not None:
+                    sample["sheet"] = sheet
+                result["sample"].append(sample)
+
+    if "ignored_checks" in report:
+        checks = _objects(report, "ignored_checks")
+        if any(not isinstance(check.get("key"), str) for check in checks):
+            raise ValueError("invalid ignored check")
+        result["ignored_checks"] = [check["key"] for check in checks]
+    return result
 
 
 def run_check(cli: str, root: Path, kind: str, rel: str, timeout: int = 300) -> dict:
-    """Run kicad-cli ERC/DRC with JSON output and return a compact summary."""
-    import tempfile
-    target = local_path(root, rel)
-    exe = shutil.which(cli)
-    if not exe:
-        return {"ok": False, "error": f"kicad-cli not found: {cli}"}
-    with tempfile.TemporaryDirectory() as tmp:
-        out = Path(tmp) / "report.json"
-        if kind == "erc":
-            cmd = [exe, "sch", "erc", "--format", "json", "--severity-all", "-o", str(out), str(target)]
-        else:
-            cmd = [exe, "pcb", "drc", "--format", "json", "--severity-all",
-                   "--schematic-parity", "-o", str(out), str(target)]
-        try:
-            run = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, shell=False)
-        except (OSError, subprocess.TimeoutExpired) as exc:
-            return {"ok": False, "error": str(exc)}
-        if not out.exists():
-            return {"ok": False, "returncode": run.returncode,
-                    "stderr": run.stderr[-2000:], "stdout": run.stdout[-2000:]}
-        report = json.loads(out.read_text(encoding="utf-8"))
-    if kind == "erc":
-        items = [v for sheet in report.get("sheets", []) for v in sheet.get("violations", [])]
-        result = {"violations": _summarize(items)}
-    else:
-        items = report.get("violations", [])
-        result = {"violations": _summarize(items),
-                  "unconnected_items": _summarize(report.get("unconnected_items", [])),
-                  "schematic_parity": _summarize(report.get("schematic_parity", []))}
-        items = items + report.get("unconnected_items", []) + report.get("schematic_parity", [])
-    errors = sum(1 for v in items if v.get("severity") == "error")
-    result.update({"ok": True, "file": target.relative_to(root).as_posix(),
-                   "errors": errors, "clean": len(items) == 0,
-                   "sample": [{"type": v.get("type"), "severity": v.get("severity"),
-                               "description": v.get("description"),
-                               "items": [i.get("description") for i in v.get("items", [])][:4]}
-                              for v in items[:50]]})
+    """Run a complete ERC/DRC or return a diagnostic, retaining partial counts if possible."""
+    result = {"ok": False, "clean": False, "release_allowed": False}
+    if kind == "drc":
+        result["parity_checked"] = False
+    try:
+        root = root.resolve(strict=True)
+        target = local_path(root, rel)
+        result["file"] = target.relative_to(root).as_posix()
+        suffix = {"erc": ".kicad_sch", "drc": ".kicad_pcb"}.get(kind)
+        if not suffix or target.suffix.lower() != suffix:
+            raise ValueError("expected .kicad_sch for ERC or .kicad_pcb for DRC")
+        exe = shutil.which(cli)
+        if not exe:
+            raise ValueError(f"kicad-cli not found: {cli}")
+        cmd = [exe, "sch" if kind == "erc" else "pcb", kind, "--format", "json", "--severity-all"]
+        if kind == "drc":
+            schematic = target.with_suffix(".kicad_sch")
+            if schematic.exists() or schematic.is_symlink():
+                local_path(root, str(schematic))
+            cmd.append("--schematic-parity")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "report.json"
+            run = subprocess.run([*cmd, "-o", str(out), str(target)], capture_output=True,
+                                 encoding="utf-8", errors="replace", timeout=timeout)
+            result["returncode"] = run.returncode
+            if run.returncode or not out.is_file() or run.stderr.strip():
+                result.update(stderr=run.stderr[-2000:], stdout=run.stdout[-2000:])
+            if run.returncode:
+                raise ValueError(f"kicad-cli exited with code {run.returncode}")
+            if not out.is_file():
+                raise ValueError("kicad-cli did not produce a JSON report")
+            # Only the caller-supplied geometry manifest has a 16 MiB limit.
+            summary = _summarize_report(kind, read_json(out, max_bytes=None))
+
+        # KiCad 10 can write an empty parity array and exit 0 even when netlist
+        # loading failed. Preserve board findings without trusting a partial run.
+        clean = summary.pop("clean")
+        result.update(summary)
+        if kind == "drc" and not schematic.is_file():
+            raise ValueError(f"cannot verify schematic parity without {schematic.name}")
+        if run.stderr.strip():
+            raise ValueError("kicad-cli wrote diagnostics to stderr; verify check completeness")
+        if kind == "drc":
+            result["parity_checked"] = True
+        result.update(ok=True, clean=clean)
+    except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired) as exc:
+        result["error"] = str(exc)
     return result
 
 
@@ -68,9 +133,12 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", required=True, type=Path)
     parser.add_argument("--cli", default=os.environ.get("KICAD_CLI", "kicad-cli"))
-    parser.add_argument("--audit", help="Audit JSON under root and exit (0=geometry clear; 2=blocked)")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--erc", metavar="SCHEMATIC", help="Run ERC under root and exit")
+    mode.add_argument("--drc", metavar="BOARD", help="Run DRC with schematic parity under root and exit")
+    mode.add_argument("--audit", help="Audit JSON under root and exit (0=geometry clear; 2=blocked)")
     args = parser.parse_args()
-    root = args.root.resolve(strict=True)
+    root = args.root.resolve()
     if not root.is_dir():
         parser.error("root must be a directory")
 
@@ -79,29 +147,42 @@ def main():
             result = audit(root, read_json(local_path(root, name)))
             result["release_allowed"] = False
             return result
-        except (OSError, ValueError, TypeError, KeyError) as exc:
+        except (OSError, ValueError, TypeError, KeyError, RuntimeError) as exc:
             return {"status": "BLOCKED", "geometry_clear": False,
                     "release_allowed": False, "errors": [str(exc)]}
 
-    if args.audit:
+    if any(value is not None for value in (args.erc, args.drc, args.audit)):
+        # Pipes on Windows may otherwise use a legacy encoding for project paths.
+        sys.stdout.reconfigure(encoding="utf-8")
+
+    if args.erc is not None or args.drc is not None:
+        kind = "erc" if args.erc is not None else "drc"
+        result = run_check(args.cli, root, kind, getattr(args, kind))
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        if not result["ok"]:
+            return 2
+        return 0 if result["clean"] else 1
+
+    if args.audit is not None:
         result = audit_file(args.audit)
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0 if result["geometry_clear"] else 2
 
     from mcp.server.fastmcp import FastMCP
     mcp = FastMCP("kicad-quality", instructions=(
-        "Read-only conservative envelope preflight. No native KiCad geometry extraction. "
+        "KiCad ERC/DRC and conservative envelope preflight. Verify ok and DRC parity_checked. "
+        "No native KiCad geometry extraction. "
         "Caller completeness assertions are not independently verified. "
-        "Never interpret geometry_clear as manufacturing release."))
+        "No check grants manufacturing release."))
 
     @mcp.tool()
-    def quality_doctor() -> dict:
+    def quality_doctor() -> dict[str, Any]:
         """Report project root, Python-side quality service and local KiCad CLI version."""
         exe = shutil.which(args.cli)
         if not exe:
             return {"root": str(root), "cli_available": False, "release_allowed": False}
         try:
-            run = subprocess.run([exe, "version"], capture_output=True, text=True,
+            run = subprocess.run([exe, "version"], capture_output=True, encoding="utf-8", errors="replace",
                                  timeout=15, shell=False)
             return {"root": str(root), "cli_available": run.returncode == 0,
                     "cli": exe, "version": run.stdout.strip(), "release_allowed": False}
@@ -109,27 +190,29 @@ def main():
             return {"root": str(root), "cli_available": False, "error": str(exc), "release_allowed": False}
 
     @mcp.tool()
-    def quality_requirements() -> dict:
+    def quality_requirements() -> dict[str, Any]:
         """Describe required coverage and the intentionally limited release authority."""
         return {"schema_version": 1, "units": "mm",
                 "required_categories": {k: sorted(v) for k, v in REQUIRED.items()},
+                "allowed_kinds": {k: sorted(v) for k, v in KINDS.items()},
+                "max_conflicts": MAX_CONFLICTS,
                 "geometry_source": "verified_conservative_envelopes",
                 "bbox": "[xmin, ymin, xmax, ymax] in world mm, including rendered strokes",
                 "release_allowed": False,
                 "missing_release_stages": ["native geometry extraction and independent inventory",
-                                           "ERC/DRC and netlist parity", "final visual review",
+                                           "review of ERC/DRC and netlist parity results", "final visual review",
                                            "3D mechanical review", "controlled export gateway"]}
 
     @mcp.tool()
-    def quality_fingerprint(paths: list[str]) -> dict:
+    def quality_fingerprint(paths: list[str]) -> dict[str, Any]:
         """Hash existing input files inside the configured root; does not modify them."""
         try:
             return {"sources": fingerprint(root, paths)}
-        except (OSError, ValueError) as exc:
+        except (OSError, ValueError, RuntimeError) as exc:
             return {"status": "BLOCKED", "error": str(exc)}
 
     @mcp.tool()
-    def quality_audit_geometry(manifest_path: str) -> dict:
+    def quality_audit_geometry(manifest_path: str) -> dict[str, Any]:
         """Detect collisions in supplied geometry JSON and reject stale/incomplete input.
 
         This tool does not extract KiCad geometry or prove the supplied inventory complete.
@@ -138,20 +221,14 @@ def main():
         return audit_file(manifest_path)
 
     @mcp.tool()
-    def quality_run_erc(schematic_path: str) -> dict:
-        """Run `kicad-cli sch erc --severity-all` on a .kicad_sch under root; returns counts by type/severity and up to 50 items."""
-        try:
-            return run_check(args.cli, root, "erc", schematic_path)
-        except (OSError, ValueError) as exc:
-            return {"ok": False, "error": str(exc)}
+    def quality_run_erc(schematic_path: str) -> dict[str, Any]:
+        """Check a .kicad_sch under root. Require ok before interpreting counts or clean."""
+        return run_check(args.cli, root, "erc", schematic_path)
 
     @mcp.tool()
-    def quality_run_drc(pcb_path: str) -> dict:
-        """Run `kicad-cli pcb drc --severity-all --schematic-parity` on a .kicad_pcb under root; returns violations, unconnected items and parity issues."""
-        try:
-            return run_check(args.cli, root, "drc", pcb_path)
-        except (OSError, ValueError) as exc:
-            return {"ok": False, "error": str(exc)}
+    def quality_run_drc(pcb_path: str) -> dict[str, Any]:
+        """Check a .kicad_pcb under root. Require ok and parity_checked before trusting counts."""
+        return run_check(args.cli, root, "drc", pcb_path)
 
     mcp.run(transport="stdio")
     return 0

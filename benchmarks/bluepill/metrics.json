@@ -1,0 +1,257 @@
+{
+  "release_allowed": false,
+  "kicad": "10.0.8",
+  "sources": {
+    "stm32-bluepill.kicad_pro": "af160e5706795f8426f416aada10a3ec5d689be42cce2b32543fdc658ba34559",
+    "stm32-bluepill.kicad_sch": "4cea938192ae2c8f1d1b25ba02c400e178d1263cc3f61b51ae84d1e7cd054fe3",
+    "stm32-bluepill.kicad_pcb": "0c9e79a6374fe31334b6579ad87a1573201a15957e63b1ce85a365a3e6332d5c"
+  },
+  "sheet": {
+    "release_allowed": false,
+    "pins": 155,
+    "pages": [
+      {
+        "page": 1,
+        "words": 389,
+        "duplicate_boxes": 36,
+        "possible_overlaps": [],
+        "frame_hits": []
+      }
+    ]
+  },
+  "erc": {
+    "errors": 0,
+    "excluded": 0,
+    "clean": false,
+    "violations": {
+      "count": 35,
+      "by_severity": {
+        "warning": 35
+      },
+      "by_type": {
+        "lib_symbol_mismatch": 32,
+        "lib_symbol_issues": 3
+      }
+    }
+  },
+  "before": {
+    "release_allowed": false,
+    "footprints_with_nets": 33,
+    "segments": 326,
+    "vias": 42,
+    "straight_track_mm": 761.7878,
+    "rotations": [
+      {
+        "rotation_delta": 0,
+        "two_pad_nets": 35,
+        "crossings": 32,
+        "span_mm": 346.042
+      },
+      {
+        "rotation_delta": 90,
+        "two_pad_nets": 35,
+        "crossings": 122,
+        "span_mm": 489.587
+      },
+      {
+        "rotation_delta": 180,
+        "two_pad_nets": 35,
+        "crossings": 372,
+        "span_mm": 573.161
+      },
+      {
+        "rotation_delta": 270,
+        "two_pad_nets": 35,
+        "crossings": 68,
+        "span_mm": 460.485
+      }
+    ],
+    "simple_routes": [
+      {
+        "net": "/PA10",
+        "bends": 3,
+        "mm": 7.6064,
+        "short_inner": 0
+      },
+      {
+        "net": "/PB0",
+        "bends": 3,
+        "mm": 5.8264,
+        "short_inner": 0
+      },
+      {
+        "net": "/PB14",
+        "bends": 3,
+        "mm": 16.9379,
+        "short_inner": 0
+      }
+    ]
+  },
+  "baseline": {
+    "errors": 44,
+    "excluded": 0,
+    "clean": false,
+    "violations": {
+      "count": 115,
+      "by_severity": {
+        "error": 44,
+        "warning": 71
+      },
+      "by_type": {
+        "zones_intersect": 34,
+        "courtyards_overlap": 4,
+        "footprint_type_mismatch": 1,
+        "starved_thermal": 5,
+        "lib_footprint_mismatch": 31,
+        "text_height": 40
+      }
+    },
+    "unconnected_items": {
+      "count": 0,
+      "by_severity": {},
+      "by_type": {}
+    },
+    "schematic_parity": {
+      "count": 6,
+      "by_severity": {
+        "warning": 6
+      },
+      "by_type": {
+        "net_conflict": 5,
+        "footprint_symbol_field_mismatch": 1
+      }
+    }
+  },
+  "trials": [
+    {
+      "net": "/PA10",
+      "status": "candidate",
+      "blocked_by": [
+        [
+          "clearance",
+          "shorting_items",
+          "solder_mask_bridge",
+          "tracks_crossing"
+        ]
+      ],
+      "bends": [
+        3,
+        2
+      ],
+      "saved_mm": 0.0
+    },
+    {
+      "net": "/PB14",
+      "status": "candidate",
+      "blocked_by": [
+        [
+          "shorting_items",
+          "solder_mask_bridge",
+          "tracks_crossing"
+        ]
+      ],
+      "bends": [
+        3,
+        2
+      ],
+      "saved_mm": 0.0
+    },
+    {
+      "net": "/PB0",
+      "status": "rejected by DRC",
+      "blocked_by": [
+        [
+          "shorting_items"
+        ]
+      ]
+    }
+  ],
+  "after": {
+    "release_allowed": false,
+    "footprints_with_nets": 33,
+    "segments": 324,
+    "vias": 42,
+    "straight_track_mm": 761.7878,
+    "rotations": [
+      {
+        "rotation_delta": 0,
+        "two_pad_nets": 35,
+        "crossings": 32,
+        "span_mm": 346.042
+      },
+      {
+        "rotation_delta": 90,
+        "two_pad_nets": 35,
+        "crossings": 122,
+        "span_mm": 489.587
+      },
+      {
+        "rotation_delta": 180,
+        "two_pad_nets": 35,
+        "crossings": 372,
+        "span_mm": 573.161
+      },
+      {
+        "rotation_delta": 270,
+        "two_pad_nets": 35,
+        "crossings": 68,
+        "span_mm": 460.485
+      }
+    ],
+    "simple_routes": [
+      {
+        "net": "/PA10",
+        "bends": 2,
+        "mm": 7.6064,
+        "short_inner": 0
+      },
+      {
+        "net": "/PB0",
+        "bends": 3,
+        "mm": 5.8264,
+        "short_inner": 0
+      },
+      {
+        "net": "/PB14",
+        "bends": 2,
+        "mm": 16.9379,
+        "short_inner": 0
+      }
+    ]
+  },
+  "drc": {
+    "errors": 44,
+    "excluded": 0,
+    "clean": false,
+    "violations": {
+      "count": 115,
+      "by_severity": {
+        "error": 44,
+        "warning": 71
+      },
+      "by_type": {
+        "zones_intersect": 34,
+        "courtyards_overlap": 4,
+        "footprint_type_mismatch": 1,
+        "starved_thermal": 5,
+        "lib_footprint_mismatch": 31,
+        "text_height": 40
+      }
+    },
+    "unconnected_items": {
+      "count": 0,
+      "by_severity": {},
+      "by_type": {}
+    },
+    "schematic_parity": {
+      "count": 6,
+      "by_severity": {
+        "warning": 6
+      },
+      "by_type": {
+        "net_conflict": 5,
+        "footprint_symbol_field_mismatch": 1
+      }
+    }
+  }
+}
