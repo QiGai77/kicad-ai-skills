@@ -20,7 +20,7 @@
 ```text
 kicad-ai-skills/
 ├── README.md
-├── tests/                            # 自动化测试
+├── tools/                            # 工程检查与交接
 ├── mcp/
 │   ├── mcp_config.example.json
 │   └── kicad-quality/
@@ -93,15 +93,6 @@ python -m pip install -r mcp/kicad-quality/requirements.txt
 
 将 [JSON 示例](mcp/mcp_config.example.json) 中的 `kicad-quality` 或 [Codex TOML 示例](mcp/kicad-quality/codex-quality.example.toml) 合并到客户端配置。把占位符换成绝对路径，使用安装了依赖的 Python 解释器。JSON 中另一个 `kicad` 服务需要独立安装的 Node.js 项目，仅使用质量检查时可省略。连接后运行 `quality_doctor` 核对工程根目录和 CLI 版本。
 
-### 运行测试
-
-```bash
-python -m pip install -r mcp/kicad-quality/requirements.txt PyYAML
-python -m unittest discover -s tests -v
-```
-
-测试覆盖技能元数据、MCP 标准输入输出、报告解析和几何预检。本机可用 KiCad CLI 时还会将文档中的分区示例写入临时原理图，运行 ERC、导出 SVG，并对比有无同名原理图时的 DRC 结果。未检测到 CLI 时跳过原生测试。以下扩展工具测试另需 tools/requirements.txt，实板工程回归需按下方链接生成报告。
-
 ## 从原理图到工程复核
 
 使用 KiCad 10、Python 3.11+，在仓库根目录执行。先准备只含当前项目的独立文件夹，同名的工程、根原理图和 PCB 放在同一层。输出选择项目外尚不存在的目录。程序复制整个工程目录，保留源文件，输出目录可能含私有库和项目资料，分享前先检查。
@@ -120,4 +111,4 @@ python tools/project_review.py ./board/board.kicad_pro ./review --ref U1
 
 - PDF 文字检查使用可提取的词框，交叠达到较小词框面积的 35% 时提示。完全相同的重复词框单列计数。只检查新分区框与根页文字的交叉，不会自动识别全部导线、符号图形与已有边框。标题和框由脚本插入，元件位置不自动调整。
 - 自动试线只适用于明确选择的普通双焊盘信号。同层、同宽、无分支、无过孔、无圆弧、未锁定且两端在焊盘中心附近的短链才会参与。禁止用于电源、时钟、差分、等长或特殊阻抗网络。搜索沿既有锚点扩展水平、垂直和 45° 连接，可调整不超过 0.25 mm 的端部短线。每网最多 100 个路径点、1500 次队列弹出和 8 个候选。不能代替整板自动布线或多网协商。
-- [Blue Pill 实测与复现](benchmarks/bluepill/README.md)包含分区输入、试线结果和未解决问题。示例只针对指定工程。参考了 [kicad-happy 的证据记录方法](https://github.com/aklofas/kicad-happy/blob/6b9767e19979cdef91631573753b1547efdbeab9/skills/kicad/SKILL.md)，工具在本仓库独立实现。
+- 参考了 [kicad-happy 的证据记录方法](https://github.com/aklofas/kicad-happy/blob/6b9767e19979cdef91631573753b1547efdbeab9/skills/kicad/SKILL.md)，工具在本仓库独立实现。
