@@ -6,7 +6,10 @@ import json
 import math
 from pathlib import Path
 
-KINDS = {"body", "text", "wire", "courtyard", "silk", "mask", "keepout"}
+MAX_CONFLICTS = 200
+# One picometre in sheet coordinates. Treat round-off at a closed boundary
+# conservatively in both the X sweep and the final distance comparison.
+ROUNDING_MM = 1e-9
 PAIRS = {
     "schematic": {frozenset(p) for p in [
         ("body", "body"), ("text", "text"), ("text", "body"), ("text", "wire")
@@ -17,6 +20,7 @@ PAIRS = {
         ("silk", "mask"), ("body", "keepout"), ("courtyard", "keepout")
     ]},
 }
+KINDS = {domain: set().union(*pairs) for domain, pairs in PAIRS.items()}
 REQUIRED = {
     "schematic": {"symbols", "fields", "labels", "pin_text", "free_text", "wires", "sheet_graphics"},
     "pcb": {"bodies", "courtyards", "footprint_text", "board_text", "silkscreen", "mask_openings", "keepouts"},
@@ -49,9 +53,9 @@ def fingerprint(root: Path, paths: list[str]) -> dict:
     return result
 
 
-def read_json(path: Path) -> dict:
-    if path.stat().st_size > 16 * 1024 * 1024:
-        raise ValueError("JSON exceeds 16 MiB")
+def read_json(path: Path, *, max_bytes: int | None = 16 * 1024 * 1024) -> dict:
+    if max_bytes is not None and path.stat().st_size > max_bytes:
+        raise ValueError(f"JSON exceeds {max_bytes} bytes")
     def reject_constant(value):
         raise ValueError(f"non-finite JSON value: {value}")
     def unique_pairs(items):
@@ -92,7 +96,7 @@ def audit(root: Path, data: dict) -> dict:
             try:
                 if not isinstance(expected, str) or len(expected) != 64 or digest(local_path(root, name)) != expected:
                     errors.append(f"source changed or hash invalid: {name}")
-            except (OSError, ValueError) as exc:
+            except (OSError, ValueError, RuntimeError) as exc:
                 errors.append(f"source unavailable: {name}: {exc}")
     spaces = data.get("spaces")
     if not isinstance(spaces, list) or not spaces or any(not isinstance(s, str) or not s for s in spaces):
@@ -119,8 +123,6 @@ def audit(root: Path, data: dict) -> dict:
             errors.append("object IDs must be non-empty and unique")
         else:
             ids.add(oid)
-        if not isinstance(obj.get("kind"), str) or obj.get("kind") not in KINDS:
-            errors.append(f"unsupported object kind: {oid}")
         space = obj.get("space")
         if not isinstance(space, str) or space not in by_space:
             errors.append(f"unlisted space: {oid}")
@@ -145,6 +147,10 @@ def audit(root: Path, data: dict) -> dict:
         if not isinstance(domain, str) or domain not in REQUIRED:
             errors.append(f"unsupported domain: {space}")
             continue
+        for obj in by_space[space]:
+            kind = obj.get("kind")
+            if not isinstance(kind, str) or kind not in KINDS[domain]:
+                errors.append(f"unsupported {domain} object kind: {obj.get('id')}")
         if c.get("complete") is not True or c.get("unknowns") != []:
             errors.append(f"incomplete or unknown geometry: {space}")
         categories = c.get("categories")
@@ -164,13 +170,15 @@ def audit(root: Path, data: dict) -> dict:
         return {**base, "status": "BLOCKED", "geometry_clear": False,
                 "errors": errors, "conflicts": [], "checked_pairs": 0}
     checked = 0
+    limit = gap + ROUNDING_MM
     for space, items in by_space.items():
         domain = coverage[space]["domain"]
         # Sweep along X; conservatively closed boxes (touching is a conflict).
         ordered = sorted(items, key=lambda o: o["bbox"][0])
         for i, a in enumerate(ordered):
-            for b in ordered[i + 1:]:
-                if b["bbox"][0] > a["bbox"][2] + gap:
+            for j in range(i + 1, len(ordered)):
+                b = ordered[j]
+                if b["bbox"][0] - a["bbox"][2] > limit:
                     break
                 if frozenset((a["kind"], b["kind"])) not in PAIRS[domain]:
                     continue
@@ -178,11 +186,16 @@ def audit(root: Path, data: dict) -> dict:
                 aa, bb = a["bbox"], b["bbox"]
                 dx = max(aa[0] - bb[2], bb[0] - aa[2], 0)
                 dy = max(aa[1] - bb[3], bb[1] - aa[3], 0)
-                if math.hypot(dx, dy) <= gap:
+                distance = math.hypot(dx, dy)
+                if distance <= limit:
+                    if len(conflicts) == MAX_CONFLICTS:
+                        return {**base, "status": "BLOCKED", "geometry_clear": False,
+                                "errors": [], "conflicts": conflicts, "conflicts_truncated": True,
+                                "checked_pairs": checked}
                     conflicts.append({"a": a["id"], "b": b["id"], "space": space,
                                       "kinds": [a["kind"], b["kind"]],
                                       "bbox_a": aa, "bbox_b": bb,
-                                      "bbox_distance_mm": round(math.hypot(dx, dy), 6)})
+                                      "bbox_distance_mm": round(distance, 6)})
     return {**base, "status": "BLOCKED" if conflicts else "GEOMETRY_PREFLIGHT_CLEAR",
             "geometry_clear": not conflicts, "errors": [], "conflicts": conflicts,
             "checked_pairs": checked}
