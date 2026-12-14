@@ -50,6 +50,7 @@ Report checks actually run, results and gaps for the requested deliverables. A s
 2. Refill zones and run `kicad-cli pcb drc --severity-all --schematic-parity`. Verify that parity ran. Resolve errors, unconnected items and schematic/PCB differences. Review warnings and exclusions and justify any retained.
 3. Inspect both sides and 3D views for decoupling loops, the crystal area, return paths, connector orientation and legible silkscreen. Identify missing models.
 4. For fabrication output, check Gerber and drill alignment and reconcile the BOM with placement data.
+5. **Check electrical margins and assembly clearance separately.** For external power, check worst-case normal input, UVLO/OVP, downstream voltage ratings and surge limits. For plug-in parts, check both board sides and access to buttons and connectors. See the [FieldLog-06 review](references/lessons-learned.md#5-fieldlog-06-power-margin-assembly-interference-and-release-status). Report design, KiCad, fab DFM, and bench validation as separate stages.
 
 With `kicad-quality`, use `quality_run_erc` / `quality_run_drc`. Check `ok` and DRC's `parity_checked` before interpreting counts. Explain failed or skipped checks. Review visuals even when `clean=true`.
 
