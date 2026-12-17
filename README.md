@@ -103,7 +103,7 @@ python tools/project_review.py ./board/board.kicad_pro ./review --ref U1
 ```
 
 - **原理图**。在 `sheet/` 中逐页看 PDF 和 PNG，查看 `review.json` 中的疑似文字遮挡。可用 `--frames sections.json` 向副本的根页插入有标题的虚线图形框，插入前后对比 XML 网表中的引脚、网络和类型。每项为 `["区名", 左, 上, 右, 下]`，单位 mm，按自己的图纸确定边界。仅做这一步可执行 `python tools/sheet_review.py ./board/board.kicad_sch ./sheet-review`。
-- **布局**。用 `--ref` 指定主控，比较四种相对朝向下双焊盘网络的平面连线总长与严格交叉数。只估算飞线，不旋转实板。大型工程按双焊盘网络数进行两两比较。
+- **布局**。用 `--ref` 指定主控，比较四种相对朝向下双焊盘网络的平面连线总长与严格交叉数。只估算飞线，不旋转实板。要减孔，请在副本上用相同范围和规则做[候选试布](skills/pcb-universal-layout-zh/references/layout-playbook.md)，先验连通、规则和回流，再比信号孔、线长和折弯。回流、功率和散热孔单列。
 - **布线**。默认只分析。确认网络允许改动后，按实际网络名逐条追加 `--try-net /PA10`。在 `routes/` 副本上进行局部 A* 搜索，优先减少拐点并限制长度。每个方案都重新铺铜并检查 DRC 与一致性，若产生新诊断则撤回。检查标识包括类型、严重性、描述、排除状态和对象 UUID。最终需人工复核改线、铺铜、回流和信号完整性。
 - **交接**。固件读取 `sheet/pinmap.csv` 并检查引脚复用。外壳使用 `board.step` 裸板定位，另行核实器件高度。报告使用 `bom.csv`、`F.svg`、`B.svg`、原始规则报告和 `review.md`。B 面按俯视图显示。检查无发现返回 0，有发现返回 1，运行失败返回 2。输出不提供生产放行结论。
 
@@ -112,3 +112,5 @@ python tools/project_review.py ./board/board.kicad_pro ./review --ref U1
 - PDF 文字检查使用可提取的词框，交叠达到较小词框面积的 35% 时提示。完全相同的重复词框单列计数。只检查新分区框与根页文字的交叉，不会自动识别全部导线、符号图形与已有边框。标题和框由脚本插入，元件位置不自动调整。
 - 自动试线只适用于明确选择的普通双焊盘信号。同层、同宽、无分支、无过孔、无圆弧、未锁定且两端在焊盘中心附近的短链才会参与。禁止用于电源、时钟、差分、等长或特殊阻抗网络。搜索沿既有锚点扩展水平、垂直和 45° 连接，可调整不超过 0.25 mm 的端部短线。每网最多 100 个路径点、1500 次队列弹出和 8 个候选。不能代替整板自动布线或多网协商。
 - 参考了 [kicad-happy 的证据记录方法](https://github.com/aklofas/kicad-happy/blob/6b9767e19979cdef91631573753b1547efdbeab9/skills/kicad/SKILL.md)，工具在本仓库独立实现。
+
+布局与布线实践参考（未引入外部代码或依赖）：[KiCadRoutingTools](https://github.com/drandyhaas/KiCadRoutingTools/tree/main/.claude/skills)的候选试布和分项排名；[kicad-pcb-workflow](https://github.com/hminhphi/kicad-pcb-workflow/tree/main/skills)的通道顺序与局部重布；[pcb-layout-design](https://github.com/zhbi98/pcb-layout-design/blob/main/SKILL.md)的整束约束；[KiCad PCB Designer](https://github.com/Novin3dp/claude-KiCad-pcb-designer-skill)的扇出保护；[pcb-place](https://github.com/mccartyp/pcb-place)、[kicad-clean-pcb](https://github.com/haohao-0725/PCB_Layout_with_AGENT_in_KiCAD)、[studio-edul](https://github.com/studio-edul/pcb-layout-skill)的机械/布局预检，以及 [power-pcb-design](https://github.com/ChengminLi/AI-PCB-layout)和[嘉立创工作流](https://github.com/zhoushoujianwork/easyeda-agent)的关键回路与回流优先级。
