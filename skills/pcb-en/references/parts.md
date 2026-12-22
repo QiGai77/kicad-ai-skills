@@ -2,11 +2,16 @@
 
 Start with choices that constrain the entire board, including power architecture, processor package, interfaces, antennas and height-limited modules. For a single substitution follow only the affected references and dependencies. Read the [design inputs](plan.md) and current BOM first. Preserve locked parts and pin assignments.
 
-## grill-me selection interview
+## Circuit planning
 
-Start an interview on requests such as “grill-me”, “ask before selecting parts” or “walk me through the trade-offs”. For a sufficiently specified request proceed to comparison. If the user wants an immediate proposal, state assumptions and gaps without forcing an interview. This standalone mode adapts dependency-based questioning from [grill-me](https://github.com/mattpocock/skills/blob/main/skills/productivity/grill-me/SKILL.md) and [grilling](https://github.com/mattpocock/skills/blob/main/skills/productivity/grilling/SKILL.md). If the client already provides the interview, reuse its decisions and apply the engineering checks here without asking twice.
+**Recognize intent without a keyword.** “I want a line-following car”, “How should I power this board?” and “Help me choose a motor driver” all qualify. For review, troubleshooting or theory alone, stay with that task.
 
-**Read preferences from natural language.** No form or special syntax is required. Default to one question at a time and prefer lower redesign risk among feasible alternatives.
+1. **Start with a short idea.** Read the conversation and supplied materials. Sum up the goal in one sentence, suggest an initial approach and ask only the most consequential question. Do not require a specification or BOM.
+2. **Ask in everyday terms.** Ask about use, parts on hand or observable behavior. Explain a recommendation and its trade-off. Offer two common options when helpful and accept other answers. Look up facts available from photos, markings, project files or datasheets.
+3. **Adapt to each reply.** Keep confirmed constraints. If the user is unsure, rephrase, ask for an accessible clue or compare provisional options under explicit assumptions. Leave missing critical ratings open and defer final part choices.
+4. **Deliver as soon as possible.** For a whole board, give a functional block diagram, power paths and interfaces, then key parts, costs and checks. Limit substitutions or subsystem requests to the affected scope. If asked for an immediate plan, skip questions and state assumptions. Leave project files untouched for plan-only requests.
+
+**Optional preferences** can arrive at any point. Default to one question per turn and favor lower redesign risk among feasible options.
 
 | Setting | Behavior |
 | --- | --- |
@@ -20,7 +25,7 @@ Start an interview on requests such as “grill-me”, “ask before selecting p
 
 1. **Find facts first.** Inspect project files, parts, datasheets and supplier listings. Track confirmed decisions, sources, provisional assumptions and open decisions. Mark unavailable live pricing unknown. A preferred supplier does not establish stock.
 2. **Follow dependencies.** Prioritize decisions that eliminate architectures. Source and load drive power topology, roles and rates drive controllers, mechanics and assembly constrain packages, then compare sourcing. Adapt to the project. Defer anything dependent on an unanswered question.
-3. **Recommend and wait.** Ask about one trade-off per question. Explain why A is preferred, what B would change and ask whether to proceed with A. Accept custom choices. Number grouped questions and clarify only material ambiguity. Wait for a reply without inferring consent.
+3. **Wait for a reply.** Never infer consent. If the user wants several questions at once, number independent questions. Clarify only material ambiguity.
 4. **Update the plan.** Record decisions and effects. Skip resolved or irrelevant questions. If an upstream choice changes, reopen affected branches only. Revisit power, pins, packages, cost and validation. Present incompatible requirements and the smallest viable adjustments before relaxing anything.
 5. **Close the interview.** Deliver the comparison when no remaining question changes feasibility or ranking. On a stop, skip or question cap, deliver provisional results. Distinguish architecture chosen, part verified and ready for capture. Stop at selection if that was the request. If approval before drawing was agreed, wait for it before editing.
 

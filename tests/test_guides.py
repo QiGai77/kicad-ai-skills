@@ -70,19 +70,25 @@ class Guides(unittest.TestCase):
 
     def test_selection_entry_and_workflow(self):
         readme = read(ROOT / "README.md")
-        self.assertIn("grill-me", readme)
-        for base in (ZH, EN):
+        self.assertIn("## 设计电路方案", readme)
+        self.assertIn("一次问一个关键问题", readme)
+        for base, title, guidance in (
+            (ZH, "设计电路方案", "按意图开始"),
+            (EN, "Circuit planning", "Recognize intent"),
+        ):
             entry = read(base.parent / "SKILL.md")
-            self.assertIn("grill-me", entry.split("---")[1])
-            self.assertRegex(entry, r"grill-me[^\n]+\(references/parts\.md\)")
-            self.assertIn("## grill-me", read(base / "parts.md"))
+            self.assertIn(title.lower(), entry.split("---")[1].lower())
+            self.assertIn(f"[{title}](references/parts.md)", entry)
+            parts = read(base / "parts.md")
+            self.assertIn(f"## {title}", parts)
+            self.assertIn(guidance, parts)
         self.assertIn("](assets/workflow.svg)", readme)
         svg = ET.parse(ROOT / "assets/workflow.svg").getroot()
         ns = "{http://www.w3.org/2000/svg}"
         self.assertEqual(svg.tag, ns + "svg")
         self.assertTrue(svg.findtext(ns + "title"))
         self.assertTrue(svg.findtext(ns + "desc"))
-        self.assertIn("grill-me", "".join(svg.itertext()))
+        self.assertIn("方案对比", "".join(svg.itertext()))
         self.assertIn('href="assets/workflow.excalidraw"', readme)
         scene = json.loads(read(ROOT / "assets/workflow.excalidraw"))
         self.assertEqual(scene["type"], "excalidraw")

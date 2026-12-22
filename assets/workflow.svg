@@ -1,6 +1,6 @@
 <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 963 351.9" width="963" height="351.9" role="img" aria-labelledby="title desc">
 <title id="title">PCB 设计工作流</title>
-<desc id="desc">需求确认 → 器件选型 → 原理图 → 布局布线 → 工程复核 → 制板装配 → 样机验证 → 工程交付。器件选型可用 grill-me，工程复核不通过时返回修订。</desc>
+<desc id="desc">需求确认 → 器件选型 → 原理图 → 布局布线 → 工程复核 → 制板装配 → 样机验证 → 工程交付。选型时比较可行方案，工程复核不通过时返回修订。</desc>
 <!-- svg-source:excalidraw -->
 <rect x="0" y="0" width="963" height="351.9" fill="#ffffff"/>
 <g stroke-linecap="round" transform="translate(24 24) rotate(0 90 41)">
@@ -131,8 +131,8 @@
 </g>
 </g>
 <mask/>
-<g transform="translate(311.471435546875 116) rotate(0 47.528564453125 16.674999999999997)">
-<text x="0" y="0" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="29px" fill="#1864ab" text-anchor="start" style="white-space: pre;" direction="ltr" dominant-baseline="text-before-edge" font-style="italic">grill-me</text>
+<g transform="translate(303 116) rotate(0 56 16.1)">
+<text x="0" y="0" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="28px" fill="#1864ab" text-anchor="start" style="white-space: pre;" direction="ltr" dominant-baseline="text-before-edge">方案对比</text>
 </g>
 <g transform="translate(782.552734375 298) rotate(0 66.447265625 14.949999999999989)">
 <text x="0" y="0" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="26px" fill="#1864ab" text-anchor="start" style="white-space: pre;" direction="ltr" dominant-baseline="text-before-edge">ERC / DRC</text>
