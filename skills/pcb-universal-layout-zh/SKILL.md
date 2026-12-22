@@ -12,4 +12,12 @@ description: KiCad 原理图和 PCB 设计、改板、评审与排错。适用�
 
 有完整仓库时用 `tools/project_review.py`。只装技能时用 `kicad-cli sch erc --severity-all` 和 `kicad-cli pcb drc --severity-all --schematic-parity`。MCP 先看 `ok` 和 `parity_checked`，再看计数。
 
-**按需读：** [分区和布局](references/layout-playbook.md) · [专项规则](references/domain-rules.md) · [踩坑与 FieldLog-06](references/lessons-learned.md)。新经验先写入工程的 `lessons-pending.md`，确认后再纳入技能。固件、外壳、报告分别用 `mcu-firmware`、`pcb-enclosure-blender`、`hw-design-report`。
+## 按阶段查阅
+
+- [原理图](references/schematic.md) · 分区框、标注、逐页检查
+- [布局](references/layout-playbook.md) · 叠层、机械约束、候选试布
+- [布线](references/routing.md) · 关键网络、铺铜、丝印
+- [专项规则](references/domain-rules.md) · 电源、高速、射频等
+- [排错记录](references/lessons-learned.md) · ERC、DRC、FieldLog-06
+
+新经验先写入工程的 `lessons-pending.md`，确认后再纳入技能。固件、外壳、报告分别用 `mcu-firmware`、`pcb-enclosure-blender`、`hw-design-report`。

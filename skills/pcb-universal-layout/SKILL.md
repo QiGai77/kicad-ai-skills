@@ -14,4 +14,12 @@ The Chinese edition, `pcb-universal-layout-zh`, takes precedence if the two diff
 
 In the full repo use `tools/project_review.py`. For standalone use, run `kicad-cli sch erc --severity-all` and `kicad-cli pcb drc --severity-all --schematic-parity`. With MCP, check `ok` and `parity_checked` before reading the counts.
 
-**Read as needed:** [Floorplanning](references/layout-playbook.md) · [Domain rules](references/domain-rules.md) · [Lessons and FieldLog-06](references/lessons-learned.md). Record new findings in a project-local `lessons-pending.md` before adding approved lessons to the skill. Use `mcu-firmware`, `pcb-enclosure-blender`, or `hw-design-report` for those deliverables.
+## Guides by stage
+
+- [Schematic](references/schematic.md) · sections, labels and sheet review
+- [Placement](references/layout-playbook.md) · stackup, mechanical constraints and trials
+- [Routing](references/routing.md) · critical nets, copper pours and silkscreen
+- [Domain rules](references/domain-rules.md) · power, high-speed signals and RF
+- [Troubleshooting](references/lessons-learned.md) · ERC, DRC and FieldLog-06
+
+Record new findings in a project-local `lessons-pending.md` before adding approved lessons to the skill. Use `mcu-firmware`, `pcb-enclosure-blender`, or `hw-design-report` for those deliverables.

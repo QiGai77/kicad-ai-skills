@@ -66,7 +66,7 @@
 
 ### 4.3 Generated schematics fail to load or lack section frames
 - **Diagnose** the first invalid field using the CLI line and column. Balanced parentheses alone cannot validate the file. Omit `justify` for centered text instead of writing `(justify center)`.
-- **Fix** by placing the graphic and title at sheet level as in the [section example](layout-playbook.md). KiCad 10.0.8 accepts both top-level `rectangle` and closed `polyline` objects. Run ERC to check loading and export SVG to confirm visibility.
+- **Fix** by placing the graphic and title at sheet level as in the [section example](schematic.md). KiCad 10.0.8 accepts both top-level `rectangle` and closed `polyline` objects. Run ERC to check loading and export SVG to confirm visibility.
 
 ### 4.4 Empty parity list when DRC skipped the comparison
 - **Symptom**. With the matching schematic missing, KiCad 10.0.8 can return exit code 0, an empty `schematic_parity` and a diagnostic on stderr.
