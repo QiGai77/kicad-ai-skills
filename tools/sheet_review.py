@@ -62,6 +62,56 @@ def collisions(words):
         active.append(word)
 
 
+
+def page_metrics(page, words, min_font_pt=4.0, density_cols=12, density_rows=8):
+    """Measured PDF text bounds and density; no assumption about symbol geometry."""
+    if not math.isfinite(min_font_pt) or min_font_pt <= 0:
+        raise ValueError("min_font_pt must be positive finite")
+    bounds = page.rect
+    occupied = {}
+    near_edge = []
+    outside = []
+    pt_to_mm = 25.4 / 72
+    edge = 3 / pt_to_mm
+    for w in words:
+        r = fitz.Rect(w[:4])
+        if r.is_empty:
+            continue
+        if not bounds.contains(r):
+            outside.append(w[4])
+        if min(r.x0-bounds.x0, r.y0-bounds.y0,
+               bounds.x1-r.x1, bounds.y1-r.y1) < edge:
+            near_edge.append({"word": w[4], "xy_mm": [round(v*pt_to_mm, 2) for v in (r.x0, r.y0)]})
+        # Assign a word to a single cell by its center to avoid double counting.
+        x, y = (r.x0+r.x1)/2, (r.y0+r.y1)/2
+        if bounds.contains(fitz.Point(x, y)):
+            col = min(density_cols-1, int((x-bounds.x0)*density_cols/bounds.width))
+            row = min(density_rows-1, int((y-bounds.y0)*density_rows/bounds.height))
+            occupied[(col,row)] = occupied.get((col,row), 0) + 1
+    small = []
+    spans_count = 0
+    for block in page.get_text("dict").get("blocks", []):
+        for line in block.get("lines", []):
+            for span in line.get("spans", []):
+                if not span.get("text", "").strip():
+                    continue
+                spans_count += 1
+                if 0 < span.get("size", 0) < min_font_pt:
+                    small.append({"text": span["text"], "size_pt": round(span["size"], 2),
+                                  "xy_mm": [round(v*pt_to_mm,2) for v in span["bbox"][:2]]})
+    cells = [{"column": c+1, "row": r+1, "words": n} for (c,r), n in
+             sorted(occupied.items(), key=lambda v: (-v[1], v[0]))[:8]]
+    return {
+        "measurement_status": "measured" if words and spans_count else "limited; inspect rendered page",
+        "page_size_mm": [round(bounds.width*pt_to_mm, 2), round(bounds.height*pt_to_mm, 2)],
+        "font_spans": spans_count, "min_pdf_font_pt": min_font_pt,
+        "small_font_candidates": small,
+        "outside_page_candidates": outside, "within_3mm_of_page_edge_candidates": near_edge,
+        "density_grid": {"columns": density_cols, "rows": density_rows, "occupied_cells": len(occupied),
+                         "most_crowded_cells": cells},
+        "coverage_note": "PDF text extraction only; stroke text, rotations and glyph bounds may be inaccurate; border/title block can be intentional.",
+    }
+
 def frame_hits(words, sections):
     for title, a, b, c, d in sections:
         for word in words:
@@ -112,6 +162,8 @@ def main():
         "--frames", type=Path, help="JSON list of [title, x, y, right, bottom]"
     )
     parser.add_argument("--cli", default="kicad-cli")
+    parser.add_argument("--min-font-pt", type=float, default=4.0,
+                        help="PDF review threshold, not physical symbol text size")
     args = parser.parse_args()
     out, sch = args.out.resolve(), args.sheet.resolve(strict=True)
     if sch.suffix != ".kicad_sch" or out.is_relative_to(sch.parent):
@@ -163,6 +215,7 @@ def main():
                     page=page.number + 1,
                     words=len(unique),
                     duplicate_boxes=len(words) - len(unique),
+                    visual_metrics=page_metrics(page, unique, args.min_font_pt),
                     possible_overlaps=hits,
                     frame_hits=list(frame_hits(unique, sections))
                     if page.number == 0

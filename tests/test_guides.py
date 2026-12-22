@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -68,6 +69,50 @@ class Guides(unittest.TestCase):
                     f"(references/{page.name})", read(base.parent / "SKILL.md")
                 )
 
+    def test_selection_entry_and_workflow(self):
+        readme = read(ROOT / "README.md")
+        self.assertIn("## 设计电路方案", readme)
+        self.assertIn("一次问一个关键问题", readme)
+        for base, title, guidance in (
+            (ZH, "设计电路方案", "按意图开始"),
+            (EN, "Circuit planning", "Recognize intent"),
+        ):
+            entry = read(base.parent / "SKILL.md")
+            self.assertIn(title.lower(), entry.split("---")[1].lower())
+            self.assertIn(f"[{title}](references/parts.md)", entry)
+            parts = read(base / "parts.md")
+            self.assertIn(f"## {title}", parts)
+            self.assertIn(guidance, parts)
+        self.assertIn("](assets/workflow.svg)", readme)
+        svg = ET.parse(ROOT / "assets/workflow.svg").getroot()
+        ns = "{http://www.w3.org/2000/svg}"
+        self.assertEqual(svg.tag, ns + "svg")
+        self.assertTrue(svg.findtext(ns + "title"))
+        self.assertTrue(svg.findtext(ns + "desc"))
+        self.assertIn("方案对比", "".join(svg.itertext()))
+        self.assertIn('href="assets/workflow.excalidraw"', readme)
+        scene = json.loads(read(ROOT / "assets/workflow.excalidraw"))
+        self.assertEqual(scene["type"], "excalidraw")
+        elements = [e for e in scene["elements"] if not e["isDeleted"]]
+        labels = [e for e in elements if e["type"] == "text"]
+        self.assertCountEqual(
+            [e["text"] for e in labels], [n.text for n in svg.iter(ns + "text")]
+        )
+        boxes = {e["id"] for e in elements if e["type"] == "rectangle"}
+        self.assertEqual(len(boxes), 8)
+        self.assertCountEqual(
+            boxes, [e["containerId"] for e in labels if e.get("containerId")]
+        )
+        arrows = [e for e in elements if e["type"] == "arrow"]
+        self.assertEqual(len(arrows), 8)
+        for arrow in arrows:
+            for end in ("startBinding", "endBinding"):
+                self.assertIn(arrow[end]["elementId"], boxes)
+        for node in svg.iter():
+            self.assertNotIn(
+                node.tag, [ns + "script", ns + "foreignObject", ns + "image"]
+            )
+
     def test_example_math(self):
         self.assertAlmostEqual(
             1.225 * (1 + 357 * 1.001 / (100 * 0.999)), 5.61, places=2
@@ -99,6 +144,10 @@ class KiCad(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.base = Path(tmp.name)
+        # Native KiCad instances use a shared system-temp lock otherwise.
+        env = patch.dict(os.environ, {key: str(self.base) for key in ("TMPDIR", "TMP", "TEMP")})
+        env.start()
+        self.addCleanup(env.stop)
         self.board = self.base / "board.kicad_pcb"
         self.board.write_text(BOARD, encoding="utf-8")
 

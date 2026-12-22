@@ -6,7 +6,9 @@
 | --- | --- | --- |
 | 整个工程 | [project_review.py](project_review.py) | 复核报告、BOM、铜层图和裸板 STEP |
 | 原理图 | [sheet_review.py](sheet_review.py) | 逐页图纸、文字检查和引脚表 |
-| PCB | [board_review.py](board_review.py) | 布局估算、走线分析和可选的局部试布 |
+| PCB | [board_review.py](board_review.py) | 目标相关多端布局估算、通道比较和可选的局部试布 |
+| 普通网候选 | [routing_plan.py](routing_plan.py) | 只读多网、多端、层间通孔规划与失败原因 |
+| PCB 视觉预检 | [visual_review.py](visual_review.py) | 丝印、焊盘包络、朝向、短线与异常角度候选 |
 
 ## 开始复核
 
@@ -25,15 +27,27 @@ python tools/project_review.py ./board/board.kicad_pro ./review --ref U1
 
 ### 布局
 
-用 `--ref` 指定主控，比较四种相对朝向下双焊盘网络的平面连线总长与严格交叉数。只估算飞线，不旋转实板。要减孔，请在副本上用相同范围和规则做[候选试布](../skills/pcb-zh/references/layout.md)，先验连通、规则和回流，再比信号孔、线长和折弯。回流、功率和散热孔单列。
+用 `--ref` 指定目标封装，只对它实际相连的网比较四种朝向，含多端 MST 跨度、覆盖率、严格交叉和粗略通道负荷；供电样式网络分列排除。
+可追加 `--offset 1,0` 比较平移。没有有效网、相同指标或仅一项通过包络预筛时不会凭空选出最佳。只做飞线与 AABB 估算，不旋转实板，不替代精确板框、禁布区、插拔与布线。要减孔，请在副本上用相同范围和规则做[候选试布](../skills/pcb-zh/references/layout.md)，先验连通、规则和回流，再比信号孔、线长和折弯。回流、功率和散热孔单列。
 
 ### 布线
 
 默认只分析。确认网络允许改动后，按实际网络名逐条追加 `--try-net /PA10`。在 `routes/` 副本上进行局部 A* 搜索，优先减少拐点并限制长度。每个方案都重新铺铜并检查 DRC 与一致性，若产生新诊断则撤回。检查标识包括类型、严重性、描述、排除状态和对象 UUID。最终需人工复核改线、铺铜、回流和信号完整性。
 
+### 多网路径规划与 PCB 视觉预检
+
+需要可导入 pcbnew 的 KiCad Python（Linux 常用系统 Python），与纯 Python 报告工具可以使用不同解释器。
+
+```bash
+/usr/bin/python3 tools/routing_plan.py board.kicad_pcb routing.json > routing-candidates.json
+/usr/bin/python3 tools/visual_review.py board.kicad_pcb > visual-review.json
+```
+
+按 [普通信号约束与候选规划](../skills/pcb-zh/references/routing-planner.md) 提供 config。规划器比较显式允许的普通多端网络和顺序，支持通孔候选，源 PCB 和约束文件 SHA256 前后比对。任何候选都不写入 PCB，仍须在副本实际布线、复填铜、DRC/一致性、实际层叠与回流检查。无路径不能证明不可布通。视觉预检报告是包络和统计候选，阈值不代表板厂 DFM；见 [视觉验收](../skills/pcb-zh/references/visual-acceptance.md)。
+
 ### 交付文件
 
-固件读取 `sheet/pinmap.csv` 并检查引脚复用。外壳使用 `board.step` 裸板定位，另行核实器件高度。报告使用 `bom.csv`、`F.svg`、`B.svg`、原始规则报告和 `review.md`。B 面按俯视图显示。检查无发现返回 0，有发现返回 1，运行失败返回 2。输出不提供生产放行结论。
+固件读取 `sheet/pinmap.csv` 并检查引脚复用。外壳使用 `board.step` 裸板定位，另行核实器件高度。报告使用 `bom.csv`、`F.svg`、`B.svg`、原始规则报告和 `review.md`。B 面按俯视图显示。检查无发现返回 0，有发现返回 1，任何必需阶段失败或跳过返回 2，保留已完成报告、原始诊断与源工程指纹。异常导出标记未验证。输出不提供生产放行结论。
 
 ## 工具边界
 
