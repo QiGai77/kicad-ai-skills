@@ -10,6 +10,7 @@ import subprocess
 import tempfile
 from collections import Counter, defaultdict
 from itertools import combinations
+from math import floor
 from pathlib import Path
 
 from sexpdata import loads
@@ -72,7 +73,7 @@ def read_board(text):
                 names[obj[1]] = obj[2]
             continue
         key = field(obj, "net", [""])[0]
-        net = names[key] if isinstance(key, int) else key
+        net = names.get(key, str(key)) if isinstance(key, int) else key
         if kind == "footprint":
             ref = next(
                 (v[2] for v in children(obj, "property") if v[1] == "Reference"), None
@@ -93,7 +94,9 @@ def read_board(text):
                 if not value or not value[-1]:
                     continue
                 offset = rotate(point(field(pad, "at")), at[2] if len(at) > 2 else 0)
-                pads.append((ref, str(pad[1]), value[-1], center, offset))
+                pad_net = names.get(value[0], str(value[0])) if len(value) == 1 and isinstance(value[0], int) else str(value[-1])
+                if pad_net and pad_net != "0":
+                    pads.append((ref, str(pad[1]), pad_net, center, offset))
         elif kind == "segment":
             tracks.append(
                 (
@@ -119,22 +122,215 @@ def cross(a, b, c):
     return x * v - y * u
 
 
-def placement(pads, ref, angle):
-    """Compare straight flying lines of two-pad nets, before routing."""
+# Layout estimates are read-only. Geometry checked here is a broad-phase model,
+# not the KiCad connectivity engine or a substitute for candidate-copy DRC.
+MAX_MST_PADS = 80
+MAX_EDGES = 1000
+SUPPLY_LIKE = re.compile(r"(^|[/_])(GND|AGND|DGND|PGND|VCC|VDD|VBUS|VSYS|VBAT|VSS)([/_0-9+.-]|$)", re.I)
+
+
+def mst_edges(points):
+    """Deterministic Euclidean minimum spanning tree: multi-terminal span proxy."""
+    if len(points) < 2:
+        return []
+    remaining = set(range(1, len(points)))
+    best = {i: (math.dist(points[0], points[i]), 0) for i in remaining}
+    edges = []
+    while remaining:
+        i = min(remaining, key=lambda j: (*best[j], j))
+        _, parent = best[i]
+        edges.append((points[parent], points[i]))
+        remaining.remove(i)
+        for j in remaining:
+            candidate = (math.dist(points[i], points[j]), i)
+            if candidate < best[j]:
+                best[j] = candidate
+    return edges
+
+
+def bbox(points):
+    return (min(p[0] for p in points), min(p[1] for p in points),
+            max(p[0] for p in points), max(p[1] for p in points))
+
+
+def rect_points(box):
+    x1, y1, x2, y2 = box
+    return [(x1, y1), (x2, y1), (x2, y2), (x1, y2)]
+
+
+def overlaps(a, b):
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+def inside(a, b):
+    return b[0] <= a[0] <= a[2] <= b[2] and b[1] <= a[1] <= a[3] <= b[3]
+
+
+def footprint_ref(obj):
+    return next((v[2] for v in children(obj, "property") if v[1] == "Reference"),
+                next((v[2] for v in children(obj, "fp_text") if str(v[1]) == "reference"), "?"))
+
+
+def geometry(text):
+    """Read only straight/rectangular courtyard envelopes, never invent missing ones."""
+    footprints, edges = {}, []
+    for i, j in blocks(text):
+        raw = text[i:j]
+        if not re.match(r"\((footprint|gr_line|gr_rect|gr_arc|gr_circle|gr_poly|gr_curve)\s", raw):
+            continue
+        obj = loads(raw)
+        kind = str(obj[0])
+        layer = str(field(obj, "layer", [""])[0])
+        if kind != "footprint":
+            if layer == "Edge.Cuts":
+                edges.append(obj)
+            continue
+        ref = footprint_ref(obj)
+        at = field(obj, "at")
+        if ref in footprints:
+            raise ValueError(f"duplicate footprint reference: {ref}")
+        courtyard = []
+        unsupported = False
+        side = layer[:1] if layer in ("F.Cu", "B.Cu") else "?"
+        for item in obj[1:]:
+            if not isinstance(item, list) or not item or str(item[0]) not in {
+                "fp_rect", "fp_line", "fp_poly", "fp_arc", "fp_circle", "fp_curve"
+            }:
+                continue
+            if field(item, "layer", [""])[0] != side + ".CrtYd":
+                continue
+            typ = str(item[0])
+            if typ in ("fp_rect", "fp_line"):
+                courtyard.extend(point(field(item, k)) for k in ("start", "end"))
+            elif typ == "fp_poly":
+                pts = children(item, "pts")
+                if not pts:
+                    unsupported = True
+                else:
+                    courtyard.extend(point(v[1:]) for v in children(pts[0], "xy"))
+            else:
+                unsupported = True
+        # Flag locked parts, and record other geometry as unknown rather than pad-based guesses.
+        box = bbox(courtyard) if len(courtyard) >= 2 and not unsupported else None
+        footprints[ref] = dict(origin=point(at), angle=at[2] if len(at)>2 else 0,
+                               local_box=box, side=side,
+                               locked=bool(re.search(r"\(locked\s+yes\)|\slocked\b", raw)),
+                               through_hole=any(str(p[2]) in ("thru_hole", "np_thru_hole")
+                                                for p in children(obj, "pad")))
+    board_box = None
+    if len(edges) == 1 and str(edges[0][0]) == "gr_rect":
+        board_box = bbox([point(field(edges[0], k)) for k in ("start", "end")])
+    return footprints, board_box
+
+
+def world_box(meta, delta=0, shift=(0,0)):
+    if meta["local_box"] is None:
+        return None
+    return bbox([add(add(meta["origin"], shift), rotate(p, meta["angle"]+delta))
+                 for p in rect_points(meta["local_box"])])
+
+
+def geometry_trial(ref, angle, shift, metadata):
+    if metadata is None:
+        return dict(status="not_evaluated", blockers=[], unknown=["footprint geometry not supplied"])
+    all_fp, board_box = metadata
+    if ref not in all_fp:
+        return dict(status="not_evaluated", blockers=[], unknown=["footprint not found"])
+    target = all_fp[ref]
+    blockers, unknown = [], []
+    if (angle or shift != (0,0)) and target["locked"]:
+        blockers.append("locked_footprint")
+    box = world_box(target, angle, shift)
+    if box is None:
+        unknown.append("target courtyard unavailable or curved")
+    if board_box is None:
+        unknown.append("nonrectangular or missing board outline: exact edge check required")
+    elif box is not None and not inside(box,board_box):
+        blockers.append("courtyard_outside_rectangular_outline")
+    for name, other in all_fp.items():
+        if name == ref:
+            continue
+        if other["side"] != target["side"] and not (other["through_hole"] or target["through_hole"]):
+            continue
+        ob = world_box(other)
+        if ob is None or box is None:
+            if len(unknown)<30: unknown.append(f"unverified envelope: {name}")
+        elif overlaps(box,ob):
+            # AABB overlap may be conservative for angled/irregular courtyards.
+            blockers.append(f"possible_courtyard_overlap:{name}")
+    return dict(status="blocked_or_suspect" if blockers else "partial" if unknown else "broad_phase_clear",
+                blockers=blockers,unknown=unknown,exact_geometry_verified=False,
+                limitations=["AABB estimates only", "assembly height, connector travel, keepouts and copper not verified"])
+
+
+def placement(pads, ref, angle, shift=(0,0), metadata=None):
+    """Compare only nets touching target AND another footprint; retain coverage."""
     nets = defaultdict(list)
     for name, _, net, origin, offset in pads:
-        nets[net].append(add(origin, rotate(offset, angle) if name == ref else offset))
-    edges = [v for v in nets.values() if len(v) == 2]
+        if not net:
+            continue
+        p = add(add(origin, shift), rotate(offset, angle)) if name==ref else add(origin,offset)
+        nets[net].append((name,p))
+    touching = {net: entries for net,entries in nets.items()
+                if any(r==ref for r,_ in entries) and any(r!=ref for r,_ in entries)}
+    edges, skipped = [], []
+    covered, supply, two_pad = [], [], 0
+    for net,entries in sorted(touching.items()):
+        if SUPPLY_LIKE.search(net):
+            supply.append(net)
+            continue
+        if len(entries)>MAX_MST_PADS or len(edges)+len(entries)-1>MAX_EDGES:
+            skipped.append(net)
+            continue
+        pts = [p for _,p in entries]
+        tree = mst_edges(pts)
+        edges.extend((net,a,b) for a,b in tree if a!=b)
+        covered.append(net)
+        two_pad += len(entries)==2
     crosses = sum(
-        cross(a, b, c) * cross(a, b, d) < 0 and cross(c, d, a) * cross(c, d, b) < 0
-        for (a, b), (c, d) in combinations(edges, 2)
-    )
-    return dict(
-        rotation_delta=angle,
-        two_pad_nets=len(edges),
-        crossings=crosses,
-        span_mm=round(sum(math.dist(a, b) for a, b in edges) / MM, 3),
-    )
+        n!=m and cross(a,b,c)*cross(a,b,d)<0 and cross(c,d,a)*cross(c,d,b)<0
+        for (n,a,b),(m,c,d) in combinations(edges,2))
+    # Corridor demand proxy: count tree segments whose bounding boxes hit each coarse grid square.
+    # Use bounded samples along segment (not copper occupancy), separate from actual routing.
+    grid = Counter()
+    cell = 2*MM
+    for _,a,b in edges:
+        steps = min(256,max(1, math.ceil(max(abs(a[0]-b[0]),abs(a[1]-b[1])) / cell)))
+        grid.update({(floor((a[0]+(b[0]-a[0])*i/steps)/cell),
+                      floor((a[1]+(b[1]-a[1])*i/steps)/cell)) for i in range(steps+1)})
+    geo=geometry_trial(ref,angle,shift,metadata)
+    return dict(rotation_delta=angle,offset_mm=[v/MM for v in shift],
+        two_pad_nets=two_pad, crossings=crosses if covered else None,
+        span_mm=round(sum(math.dist(a,b) for _,a,b in edges)/MM, 3) if covered else None,
+        peak_corridor_demand=max(grid.values(),default=0) if covered else None,
+        relevant_nets=len(touching),evaluated_nets=len(covered),
+        evaluated_net_names=covered,excluded_supply_like=supply,skipped_bounded=skipped,
+        evidence="no_relevant_evidence" if not covered else "partial" if skipped or supply else "estimate",
+        geometry=geo)
+
+
+def placement_comparison(pads, ref, metadata, offsets):
+    rotations=[placement(pads,ref,a,off,metadata) for off in offsets for a in (0,90,180,270)]
+    candidates=[r for r in rotations if r["evaluated_nets"] and not r["geometry"]["blockers"]]
+    values=lambda r:(r["crossings"],r["span_mm"],r["peak_corridor_demand"])
+    if not candidates:
+        status="insufficient_evidence" if not any(r["evaluated_nets"] for r in rotations) else "all_candidates_geometry_suspect"
+        frontier=[]
+    elif len(candidates)==1 and len(rotations)>1:
+        status="only_one_broad_phase_candidate"
+        frontier=[]
+    elif len({values(r) for r in candidates})==1:
+        status="no_discriminating_evidence"
+        frontier=[]
+    else:
+        status="estimate_only"
+        frontier=[i for i,r in enumerate(rotations) if r in candidates and not any(
+            all(x<=y for x,y in zip(values(other),values(r))) and values(other)!=values(r)
+            for other in candidates)]
+    return rotations,dict(status=status,pareto_candidate_indices=frontier,
+        release_allowed=False,method="target-relevant multi-terminal Euclidean MST, strict inter-net crossing, approximate 2mm corridor demand",
+        limitations=["Not routed lengths or actual congestion", "supply-like nets excluded heuristically; inspect power and reference planes separately",
+                     "No automatic placement or choice without fixed mechanical constraints and matched routing trials"])
 
 
 def direction(a, b):
@@ -307,10 +503,9 @@ def drc(board, cli):
     )
 
 
-def audit(text, ref):
+def audit(text, ref, offsets=((0,0),)):
     pads, tracks, fixed = read_board(text)
-    if not any(p[0] == ref for p in pads):
-        raise ValueError(f"no connected pads on {ref}")
+    rotations, comparison = placement_comparison(pads, ref, geometry(text), offsets)
     groups = defaultdict(list)
     for row in tracks:
         groups[row[0]].append(row)
@@ -334,9 +529,13 @@ def audit(text, ref):
         segments=len(tracks),
         vias=len(re.findall(r"\(via\s", text)),
         straight_track_mm=round(sum(math.dist(t[3], t[4]) for t in tracks) / MM, 4),
-        rotations=[placement(pads, ref, a) for a in (0, 90, 180, 270)],
+        rotations=rotations,
+        placement_comparison=comparison,
         simple_routes=overview,
     )
+
+
+TRIAL_SPECIAL = re.compile(r"(^|[/_+.-])(CLK|CLOCK|XTAL|OSC|RF|ANT|USB|DDR|PCIE|LVDS|HDMI|MIPI|ETH|SATA|CAN|SW|PHASE|VBUS|GND|AGND|PGND|VCC|VDD|VSS|VBAT|VSYS)([/_+.-]|[0-9]|$)|(_P|_N|\+|-)($|/)", re.I)
 
 
 def trial(board, output, nets, cli):
@@ -361,6 +560,9 @@ def trial(board, output, nets, cli):
     baseline = drc(dest, cli)
     events = []
     for net in nets:
+        if TRIAL_SPECIAL.search(net) or SUPPLY_LIKE.search(net):
+            events.append(dict(net=net, status="excluded: suspected special net; human review required"))
+            continue
         pads, tracks, fixed = read_board(text)
         rows = [t for t in tracks if t[0] == net]
         path = chain(rows)
@@ -407,17 +609,26 @@ def main():
     parser.add_argument("board", type=Path)
     parser.add_argument("--ref", default="U1")
     parser.add_argument("--try-net", action="append", default=[])
+    parser.add_argument("--offset", action="append", default=[], metavar="X_MM,Y_MM", help="read-only candidate translation relative to current footprint")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--cli", default="kicad-cli")
     args = parser.parse_args()
     board = args.board.resolve(strict=True)
     if board.suffix != ".kicad_pcb" or bool(args.output) != bool(args.try_net):
         parser.error("use a .kicad_pcb and pair --try-net with --output")
-    report = audit(board.read_text(encoding="utf-8"), args.ref)
+    offsets = [(0,0)]
+    for value in args.offset:
+        try:
+            x,y=map(float,value.split(","))
+            if not all(math.isfinite(v) and abs(v)<=1000 for v in (x,y)) or len(offsets)>=17: raise ValueError()
+            offsets.append((round(x*MM),round(y*MM)))
+        except ValueError:
+            parser.error("--offset needs finite X_MM,Y_MM (up to 16 offsets, within +/-1000 mm)")
+    report = audit(board.read_text(encoding="utf-8"), args.ref, offsets)
     if args.try_net:
         report["trials"] = trial(board, args.output, args.try_net, args.cli)
         report["after"] = audit(
-            (args.output / board.name).read_text(encoding="utf-8"), args.ref
+            (args.output / board.name).read_text(encoding="utf-8"), args.ref, offsets
         )
     print(json.dumps(report, indent=2))
 

@@ -66,3 +66,6 @@ For new footprints verify datums, pitch, dimensions, pad shapes, numbering, fini
 - Combine tolerances that can coexist. Cover nominal, boundary, fault and recovery states. Show calculation, units, margin, omitted effects and validation plan. Keep typical and guaranteed values distinct.
 
 **Example** At 2 A and 80 mΩ maximum round-trip resistance, drop is 160 mV. A 4.90 V minimum source delivers only 4.74 V against a 4.75 V requirement. Resolve the 10 mV static deficit before validating transients.
+
+
+Consult the relevant [Circuit patterns and reference designs](circuit-patterns.md) and check applicability against the actual part and datasheet.

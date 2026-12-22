@@ -31,3 +31,12 @@ Keep the baseline. Try a meaningful change in orientation, position or routing c
 | C | 7 vias, other checks equivalent | Select C if reducing vias is the priority |
 
 These figures illustrate a choice. Local routing cannot establish whole-board completion.
+
+## Placement optimization: resolve local connectivity before the whole board
+
+- For each key footprint state whether it is fixed, movable, rotatable or may not change sides, and why. Exclude locked connectors from rotation optimization; preserve probe access. Use connectivity to choose adjacent functional blocks before coordinates.
+- Build a multi-terminal tree lower-bound proxy; distinguish controller escape, buses, star power and serial chains. Do not reduce every network to a point-to-point path. Review high-speed, power and analog feedback under domain-specific constraints rather than a generic signal estimate.
+- Compare **target-relevant net coverage, MST span, strict crossing count, corridor hotspots and courtyard envelopes** over the same candidate set and net names. No relevant networks or invariant metrics means no discriminating evidence: do not rank. Missing geometry or special nets not examined are not passes.
+- For dense packages allocate escape lanes and layer transitions first; reserve space for power, ground and decoupling, then route bundles toward interfaces. When crossings concentrate, try neighboring orientation, legally swappable pins (check function and firmware), or lane assignment before adding vias. Avoid overlap between sensitive analog and switching/high-current areas.
+- Draw bounded alternatives recording coordinates, angle, side, fixed anchors, key bundles and reserved transitions/return vias. A conceptual trial is geometry, not copper connectivity. Route actual alternative copies under identical rules and compare after copper refill, DRC and schematic parity.
+- Courtyard AABBs are broad phase only: angled shapes, slots, irregular outlines, through-hole interference, enclosure heights and mating motion need real geometry or dimension drawings. One surviving candidate means one remained after prefiltering, not that it is globally optimal.

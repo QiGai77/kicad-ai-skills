@@ -48,9 +48,9 @@
 
 | 我想做什么 | 从这里开始 |
 | --- | --- |
-| 规划一块新板 | [需求与尺寸](skills/pcb-zh/references/plan.md) · [器件与封装](skills/pcb-zh/references/parts.md) |
-| 画图与布线 | [原理图](skills/pcb-zh/references/schematic.md) → [布局](skills/pcb-zh/references/layout.md) → [布线](skills/pcb-zh/references/routing.md) |
-| 检查已有工程 | [ERC、DRC 与仿真](skills/pcb-zh/references/check.md) · [排查报错](skills/pcb-zh/references/fixes.md) · [导出复核报告](tools/README.md) |
+| 规划一块新板 | [需求与尺寸](skills/pcb-zh/references/plan.md) · [器件与封装](skills/pcb-zh/references/parts.md) · [典型电路案例](skills/pcb-zh/references/circuit-patterns.md) |
+| 画图与布线 | [原理图](skills/pcb-zh/references/schematic.md) → [布局](skills/pcb-zh/references/layout.md) → [布线](skills/pcb-zh/references/routing.md) · [多网规划](skills/pcb-zh/references/routing-planner.md) |
+| 检查已有工程 | [ERC、DRC 与仿真](skills/pcb-zh/references/check.md) · [排查报错](skills/pcb-zh/references/fixes.md) · [视觉验收](skills/pcb-zh/references/visual-acceptance.md) · [导出复核报告](tools/README.md) |
 | 查电源、射频或高速信号的走线要求 | [专项设计规则](skills/pcb-zh/references/rules.md) |
 | 准备投板或样机测试 | [制造、装配与上电](skills/pcb-zh/references/release.md) |
 | 给板子写程序 | [核对引脚、烧录固件、调试外设](skills/firmware/SKILL.md) |
@@ -58,6 +58,13 @@
 | 写课程设计报告 | [整理图纸、BOM 和测试结果](skills/report/SKILL.md) |
 
 > 评审时先定位到位号、网络或坐标，再给出依据和复测方法。只看过截图、只做过仿真或只跑过 DRC 时，说明尚未验证的部分。
+
+## 工程检查怎么做
+
+- **布局比较**：只对目标封装确实参与的网络进行多端最小生成树估算，同时报告覆盖率、跨网飞线交叉、通道负荷和庭院包络，指标无判别力时不排名。可在不改板的情况下比较平移和转角。
+- **多网规划**：普通网显式约束后在多个次序中规划树形与层间路径，比较覆盖、通孔与总长，生成候选 JSON；不是对原 PCB 的自动写入。已有铜、特殊网、异形板和未确认参考平面需另行处理。
+- **视觉检查**：原理图字号、边界、文字碰撞候选与 PCB 丝印焊盘覆盖、朝向、折线和短线量化；保留图纸与人工检查。
+- **工程回归**：保留全项目指纹，不因 STEP 失败而丢失 ERC、DRC、图纸或 BOM；失败及未测步骤明确标记见 [实测记录](tests/engineering_validation.md)。95 分是 [独立重复评测目标](tests/README.md)，不是当前已取得的分数。
 
 ## 安装技能
 

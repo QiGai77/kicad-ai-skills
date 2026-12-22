@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -143,6 +144,10 @@ class KiCad(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.base = Path(tmp.name)
+        # Native KiCad instances use a shared system-temp lock otherwise.
+        env = patch.dict(os.environ, {key: str(self.base) for key in ("TMPDIR", "TMP", "TEMP")})
+        env.start()
+        self.addCleanup(env.stop)
         self.board = self.base / "board.kicad_pcb"
         self.board.write_text(BOARD, encoding="utf-8")
 

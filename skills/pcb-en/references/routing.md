@@ -26,3 +26,11 @@ The repository's `tools/board_review.py --try-net` handles specified short two-p
 Check zone priority, islands, slivers, mask webs, thermal connections and antenna or isolation keepouts by net and layer. Check clearances again after teardrops or copper changes. Inspect orientation, polarity, pin 1, jumpers, test labels, version, bottom readability and obstruction after assembly.
 
 [Compare](check.md) identical net scopes after every change. Reject new opens, shorts, violations, parity differences, timing overruns or worse return paths. Investigate new warnings. Preserve baseline issues and list uncovered regions.
+
+## Bundle negotiation and bounded rollback
+
+Separate power/return, source termination, differential pairs, synchronous buses and ordinary multi-terminal signals by topology. Lock or design special nets independently rather than sending every net into a generic router. Allocate bundle corridors and layers first, verify the adjoining reference and transition return, then route by critical-constraint priority.
+
+For ordinary nets, compare bounded grid/tree searches in different net orders, reserving trace width, clearance, transition and via envelopes. Keep grid, region, rules and budget fixed; report coverage, unresolved endpoints, failure reason, vias, length and congestion. Distinguish exhaustion or model limits from actual rules; a timeout does not prove unroutability.
+
+When a bundle blocks, identify competing nets, movable noncritical copper and placement changes. Roll back only explicitly authorized ordinary nets, preserve fixed critical copper and the baseline, try another order and recheck. Never automatically alter critical length matching, differential coupling, reference planes, power loops or via technology. Paths are candidates only; import on a copy and verify all unconnected items, schematic parity, refill and domain metrics. No new diagnostics is not fabrication approval.
