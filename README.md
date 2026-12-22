@@ -1,6 +1,6 @@
 <h1 align="center">KiCad AI Skills</h1>
 
-<p align="center">从原理图到实物调试，给 Codex、Claude Code 和 Antigravity 的硬件设计指南。</p>
+<p align="center">从原理图到实物调试，面向 Codex、Claude Code 和 Antigravity 的硬件设计指南。</p>
 
 <p align="center">
   <a href="skills/pcb-zh/SKILL.md">中文指南</a> ·
@@ -13,12 +13,16 @@
 
 | 我想做什么 | 从这里开始 |
 | --- | --- |
-| 设计一块新板 | [原理图](skills/pcb-zh/references/schematic.md) → [布局](skills/pcb-zh/references/layout.md) → [布线](skills/pcb-zh/references/routing.md) |
-| 检查已有工程 | [运行 ERC / DRC](mcp/README.md) · [排查报错](skills/pcb-zh/references/fixes.md) · [导出复核报告](tools/README.md) |
+| 规划一块新板 | [需求与尺寸](skills/pcb-zh/references/plan.md) · [器件与封装](skills/pcb-zh/references/parts.md) |
+| 画图与布线 | [原理图](skills/pcb-zh/references/schematic.md) → [布局](skills/pcb-zh/references/layout.md) → [布线](skills/pcb-zh/references/routing.md) |
+| 检查已有工程 | [ERC、DRC 与仿真](skills/pcb-zh/references/check.md) · [排查报错](skills/pcb-zh/references/fixes.md) · [导出复核报告](tools/README.md) |
 | 查电源、射频或高速信号的走线要求 | [专项设计规则](skills/pcb-zh/references/rules.md) |
+| 准备投板或样机测试 | [制造、装配与上电](skills/pcb-zh/references/release.md) |
 | 给板子写程序 | [核对引脚、烧录固件、调试外设](skills/firmware/SKILL.md) |
 | 按板框和接口做外壳 | [Blender 建模与试装](skills/case/SKILL.md) |
 | 写课程设计报告 | [整理图纸、BOM 和测试结果](skills/report/SKILL.md) |
+
+> 评审时先定位到位号、网络或坐标，再给出依据和复测方法。只看过截图、只做过仿真或只跑过 DRC 时，说明尚未验证的部分。
 
 ## 安装技能
 
@@ -55,3 +59,7 @@ cp -R ./skills/* "$HOME/.agents/skills/"
 - **[KiCad 质量检查](mcp/README.md)** 可从命令行运行，也可通过 [Codex](mcp/examples/codex.toml) 或 [JSON 配置](mcp/examples/mcp.json) 接入 MCP。
 
 复制技能不会安装 KiCad 或 Python 依赖。使用工具时，再按对应说明安装。
+
+## 维护与验证
+
+[自动化测试与 20 个评测场景](tests/README.md)覆盖间距规则、图板一致性、源文件保护、供电预算和装配判断。评分目标为 95/100，自动测试与任务评分分开记录。

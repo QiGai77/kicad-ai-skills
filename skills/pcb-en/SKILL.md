@@ -1,25 +1,29 @@
 ---
 name: pcb-en
-description: Design, revise, review, or debug schematics and PCBs in KiCad, EasyEDA Pro, or tscircuit.
+description: Use for PCB work in English, from designing KiCad boards and selecting parts through schematic capture, placement, routing, via reduction, ERC/DRC diagnosis and fabrication review. For screenshots, PDFs or Gerbers, limit conclusions to visible evidence. Route firmware-only, enclosure-only and report-only tasks to firmware, case and report.
 ---
 
-# PCB design
+# PCB design and review
 
-The Chinese edition, `pcb-zh`, takes precedence if the two differ.
+Identify the requested outcome first. Read only the relevant guides. For existing designs, inspect local constraints and preserve uncommitted work. The Chinese edition is the reference if the two differ.
 
-1. **Define the board.** Check power, interfaces, pin mapping, outline, mounting holes, and actual package sizes. For a new board, show functional zones and a dimensioned floorplan for approval. For revisions, work on a copy and capture a baseline. Review-only work leaves sources untouched.
-2. **Schematic first.** Use native grouping frames or hierarchical sheets, then export and inspect each sheet. Verify parts, module pinouts, logic levels, and voltage ratings against source documents. Mark unknowns. Resolve anything that changes wiring or packages before proceeding.
-3. **Trial-route before minimizing signal vias.** Protect power, crystals, differential pairs and their returns. Order ordinary bundles by pad sequence. Use the [placement trial process](references/layout.md). Check connectivity, DRC, parity and return integrity before comparing signal vias, length and bends. Protect essential return, current-sharing, thermal and escape vias.
-4. **Verify and label the result.** Run ERC, refill copper, then run DRC with schematic parity. Check incomplete runs, unconnected items, warnings, exclusions, and ignored checks. Separately calculate worst-case input protection margins and check plug-in access and clearance on both sides. For fabrication, check Gerber, drill, BOM, and placement files. Report design-only, KiCad checks, fab DFM, and bench results separately.
+| Task | Start here | Deliver |
+| --- | --- | --- |
+| New design | [Plan](references/plan.md) → [Parts](references/parts.md) | Power tree, pin map, dimensioned floorplan and native project |
+| Circuit or wiring change | [Schematic](references/schematic.md) | Editable sheets, visual review, netlist delta and ERC |
+| Placement, rerouting or fewer vias | [Placement](references/layout.md) → [Routing](references/routing.md) | Candidate copy, matched comparisons and unresolved nets |
+| Power, high speed, RF or unusual fabrication | Read the relevant [domain rules](references/rules.md) first | Critical paths, budgets, sources and gaps |
+| Review or troubleshooting | [Checks](references/check.md) → [Cases](references/fixes.md) | Risks in priority order, evidence, reproduction and retest |
+| Fabrication, assembly or bring-up | [Release](references/release.md) | Consistent files, manufacturing status and test plan |
 
-In the full repo use `tools/project_review.py`. For standalone use, run `kicad-cli sch erc --severity-all` and `kicad-cli pcb drc --severity-all --schematic-parity`. With MCP, check `ok` and `parity_checked` before reading the counts.
+## Decisions
 
-## Design guides
+1. Identify project roots, revision, variant, units and tools. Separate mating boards. Work on a temporary copy for review-only tasks.
+2. **Requirements** include component ratings, applicable safety requirements, approved interfaces, mechanical limits and selected processes. If they conflict, show the values, sources and options. Pause the affected decision and continue independent work.
+3. **Conditional guidance** applies after checking part suffix, package, supply mode, stackup and operating conditions. Use **preferences** such as via count, single-sided assembly and alignment to rank feasible designs. Treat **examples** as records of a specific diagnosis.
+4. For new boards show functional blocks and a dimensioned sketch before drawing, respecting agreed approval points. Capture a baseline before revisions. Check authorization before changing pin assignments, interfaces, outline or protection. Never hide diagnostics, weaken constraints or falsify pin types to obtain a clean report.
+5. Recheck final artifacts. Explain the impact of missing models, tools and interrupted checks. Deliver completed work separately from outstanding verification.
 
-- [Schematic](references/schematic.md) · sections, labels and sheet review
-- [Placement](references/layout.md) · stackup, mechanical constraints and trials
-- [Routing](references/routing.md) · critical nets, copper pours and silkscreen
-- [Domain rules](references/rules.md) · power, high-speed signals and RF
-- [Troubleshooting](references/fixes.md) · ERC, DRC and FieldLog-06
+Lead with the most consequential issue or result. For each important claim, identify the object, requirement and source, observation, evidence and next action. Use **pass / fail / unverified / not applicable**. Explain exclusions and existing defects.
 
-Record new findings in a project-local `lessons-pending.md` before adding approved lessons to the skill. Use `firmware`, `case`, or `report` for those deliverables.
+With the full repository use `tools/project_review.py`. A standalone install can follow the CLI instructions in [Checks](references/check.md). For another EDA system use its native checks and exports. Verify conversions before making KiCad compatibility claims.
