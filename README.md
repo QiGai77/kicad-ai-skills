@@ -107,6 +107,13 @@ python tools/project_review.py ./board/board.kicad_pro ./review --ref U1
 - **布线**。默认只分析。确认网络允许改动后，按实际网络名逐条追加 `--try-net /PA10`。在 `routes/` 副本上进行局部 A* 搜索，优先减少拐点并限制长度。每个方案都重新铺铜并检查 DRC 与一致性，若产生新诊断则撤回。检查标识包括类型、严重性、描述、排除状态和对象 UUID。最终需人工复核改线、铺铜、回流和信号完整性。
 - **交接**。固件读取 `sheet/pinmap.csv` 并检查引脚复用。外壳使用 `board.step` 裸板定位，另行核实器件高度。报告使用 `bom.csv`、`F.svg`、`B.svg`、原始规则报告和 `review.md`。B 面按俯视图显示。检查无发现返回 0，有发现返回 1，运行失败返回 2。输出不提供生产放行结论。
 
+### PrimePCB 四项验收
+
+[运行说明与测量文件示例](tools/PRIMEPCB.md) · [上游仓库](https://github.com/evolvent-ai/PrimePCB)
+
+- 官方任务用 `tools/primepcb.py` 运行对应的 Docker 验证器，或导入已有的完整报告，按 Builds、Works、Fits、Craft 汇总。
+- 自有工程用 `tools/project_review.py` 加 `--acceptance plan.json` 检查外部仿真、装配和回流测量。缺少证据会阻止通过。默认复核仍可单独运行。
+
 ### 工具边界
 
 - PDF 文字检查使用可提取的词框，交叠达到较小词框面积的 35% 时提示。完全相同的重复词框单列计数。只检查新分区框与根页文字的交叉，不会自动识别全部导线、符号图形与已有边框。标题和框由脚本插入，元件位置不自动调整。

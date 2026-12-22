@@ -14,4 +14,6 @@ The Chinese edition, `pcb-universal-layout-zh`, takes precedence if the two diff
 
 In the full repo use `tools/project_review.py`. For standalone use, run `kicad-cli sch erc --severity-all` and `kicad-cli pcb drc --severity-all --schematic-parity`. With MCP, check `ok` and `parity_checked` before reading the counts.
 
+For PrimePCB tasks run `tools/primepcb.py`. For project checks add `--acceptance plan.json` to the project review command. Report manufacturing, simulation, assembly and return paths separately with the board digest. Fix failed checks and rerun. Mark missing evidence BLOCKED even in standalone reviews.
+
 **Read as needed:** [Floorplanning](references/layout-playbook.md) · [Domain rules](references/domain-rules.md) · [Lessons and FieldLog-06](references/lessons-learned.md). Record new findings in a project-local `lessons-pending.md` before adding approved lessons to the skill. Use `mcu-firmware`, `pcb-enclosure-blender`, or `hw-design-report` for those deliverables.

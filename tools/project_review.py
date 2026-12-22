@@ -10,6 +10,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+from acceptance import project_gate
 from board_review import audit, trial
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,6 +35,11 @@ def main():
     parser.add_argument("--ref", default="U1")
     parser.add_argument("--try-net", action="append", default=[])
     parser.add_argument("--cli", default="kicad-cli")
+    parser.add_argument(
+        "--acceptance",
+        type=Path,
+        help="Require project acceptance checks from a JSON plan",
+    )
     args = parser.parse_args()
     cli, out, src = args.cli, args.out.resolve(), args.project.resolve(strict=True)
     if src.suffix != ".kicad_pro" or out.is_relative_to(src.parent):
@@ -113,6 +119,17 @@ def main():
     command(
         cli, "pcb", "export", "step", "--board-only", "-o", out / "board.step", board
     )
+    try:
+        gate = project_gate(data, board, args.acceptance)
+    except (KeyError, TypeError, AttributeError, ValueError, OSError) as exc:
+        gate = dict(
+            scope="project",
+            status="EVALUATOR_ERROR",
+            error=str(exc),
+            checks=[],
+            release_allowed=False,
+        )
+    data["acceptance"] = gate
     (out / "review.json").write_text(json.dumps(data, indent=2), encoding="utf-8")
     lines = [
         "# KiCad review",
@@ -129,6 +146,13 @@ def main():
             f"{s.get('unconnected_items', {}).get('count', '—')} | "
             f"{s.get('schematic_parity', {}).get('count', '—')} |"
         )
+    lines += ["", f"Project acceptance: {gate['status']} (details in review.json)"]
+    for pillar in ("Builds", "Works", "Fits", "Craft"):
+        rows = [r["status"] for r in gate["checks"] if r["pillar"] == pillar]
+        if rows:
+            lines.append(
+                f"- {pillar}: {rows.count('PASS')} passed, {rows.count('FAIL')} failed, {rows.count('BLOCKED')} blocked"
+            )
     lines += [
         "",
         "Review each sheet PNG and both copper SVGs. STEP contains the bare board only.",
@@ -137,8 +161,13 @@ def main():
     ]
     (out / "review.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
+    if gate["status"] == "EVALUATOR_ERROR" or (
+        args.acceptance and gate["status"] == "BLOCKED"
+    ):
+        return 2
     return int(
-        not data["erc"]["clean"]
+        (args.acceptance is not None and gate["status"] == "FAIL")
+        or not data["erc"]["clean"]
         or not data["drc"]["clean"]
         or any(
             not page["words"] or page["possible_overlaps"] or page["frame_hits"]

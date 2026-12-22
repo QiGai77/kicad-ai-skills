@@ -12,4 +12,6 @@ description: KiCad 原理图和 PCB 设计、改板、评审与排错。适用�
 
 有完整仓库时用 `tools/project_review.py`。只装技能时用 `kicad-cli sch erc --severity-all` 和 `kicad-cli pcb drc --severity-all --schematic-parity`。MCP 先看 `ok` 和 `parity_checked`，再看计数。
 
+四项验收时，官方 PrimePCB 任务用 `tools/primepcb.py`。自有工程用 `tools/project_review.py --acceptance plan.json` 加工程和输出路径。分别报告制造、电气仿真、装配与回流，记录受测板摘要。按失败证据修复后重跑，缺测标为 BLOCKED。只安装技能时也要列出未验证项。
+
 **按需读：** [分区和布局](references/layout-playbook.md) · [专项规则](references/domain-rules.md) · [踩坑与 FieldLog-06](references/lessons-learned.md)。新经验先写入工程的 `lessons-pending.md`，确认后再纳入技能。固件、外壳、报告分别用 `mcu-firmware`、`pcb-enclosure-blender`、`hw-design-report`。
