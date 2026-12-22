@@ -39,7 +39,7 @@ AI 从用途出发，默认一次问一个关键问题，帮你确定预算、�
 | --- | --- |
 | 需求与选型 | 把用途变成电路框图，逐项核对原厂数据手册、封装、成本、供货和最坏工况。 |
 | 原理图 | 分功能区画图，检查引脚映射、网络、去耦、保护和图纸可读性。 |
-| 布局与布线 | 先做关键回路和信号通道，再比较位置、旋转、飞线、拥塞、跨层与过孔。 |
+| 布局与布线 | 先做关键回路和信号通道，将要求写成可测约束，先试关键路径，再比较位置、旋转、拥塞、跨层与过孔。 |
 | 工程复核 | 用实际 KiCad 工具运行 ERC、DRC 与图板一致性检查，保留原始报告和工程指纹。 |
 | 制造、固件、外壳 | 整理 BOM、Gerber、引脚表和装配资料，规划上电与实测，不将软件检查等同于实板验证。 |
 
@@ -49,7 +49,7 @@ AI 从用途出发，默认一次问一个关键问题，帮你确定预算、�
 | --- | --- |
 | 新设计、选型 | [需求与尺寸](skills/pcb-zh/references/plan.md) · [选型与封装](skills/pcb-zh/references/parts.md) · [典型电路与开源案例](skills/pcb-zh/references/circuit-patterns.md) |
 | 原理图、PCB | [原理图](skills/pcb-zh/references/schematic.md) · [布局](skills/pcb-zh/references/layout.md) · [布线](skills/pcb-zh/references/routing.md) · [多网规划](skills/pcb-zh/references/routing-planner.md) |
-| 高速、电源、模拟与射频 | [专项规则](skills/pcb-zh/references/rules.md) |
+| 高速、电源、模拟与射频 | [专项规则](skills/pcb-zh/references/rules.md) · [关键路径设计方法](skills/pcb-zh/references/critical-paths.md) |
 | 评审、排错 | [检查](skills/pcb-zh/references/check.md) · [排错](skills/pcb-zh/references/fixes.md) · [视觉验收](skills/pcb-zh/references/visual-acceptance.md) |
 | 准备打样 | [制造、装配与上电](skills/pcb-zh/references/release.md) |
 | 配套开发 | [固件](skills/firmware/SKILL.md) · [Blender 外壳](skills/case/SKILL.md) · [项目报告](skills/report/SKILL.md) |
@@ -108,6 +108,7 @@ cp -R ./skills/* "$HOME/.agents/skills/"
 
 - **[工程复核](tools/README.md)**：在工程副本运行检查，导出原理图、BOM、铜层图、裸板 STEP 与分阶段报告。
 - **[多端布局与布线规划](skills/pcb-zh/references/routing-planner.md)**：对目标相关网络和普通网显式约束，比较候选拓扑、次序、换层、通孔与长度；不自动修改源板。
+- **[关键网复核](skills/pcb-zh/references/constraints.md)**：明确端点、拓扑、参考面及来源；提供简单差分链的实际长度、层序、换层匹配检查。
 - **[视觉验收](skills/pcb-zh/references/visual-acceptance.md)**：量化字号、遮挡候选、丝印、元件朝向和异常短线，再结合人工看图。
 - **[KiCad Quality MCP](mcp/README.md)**：可从命令行运行，或通过 [Codex TOML](mcp/examples/codex.toml) / [JSON](mcp/examples/mcp.json) 配置接入 AI。
 
@@ -115,9 +116,9 @@ cp -R ./skills/* "$HOME/.agents/skills/"
 
 | 当前证据 | 结果 |
 | --- | --- |
-| 软件回归 | 29 项不同自动化用例通过（含原生 KiCad Python 测试）。 |
+| 软件回归 | 38 项不同自动化用例通过（含原生 KiCad Python 测试）。 |
 | 原生工程 | Arduino Uno Shield、STM32H7 DevEBox、PIC Programmer，实际 KiCad 10.0.8 检查并保留源工程。 |
-| 电路知识 | 6 类典型电路，6 个读取原生 PCB 的固定版本案例、4 个嘉立创索引级候选。 |
+| 电路知识 | 6 类典型电路，14 类关键路径设计知识，6 个读取原生 PCB 的固定版本案例、4 个嘉立创索引级候选。 |
 | 完整工程交付 | 尚未完成所有 20 个任务三轮独立评测、制造反馈和实板测量。 |
 
 查看 [工程回归记录](tests/engineering_validation.md) 和 [95/100 独立验收标准](tests/README.md)。布线规划只是候选，DRC 零错误不等于电气正确，更不等于量产放行。

@@ -38,3 +38,7 @@ Example with a 20 V × 5 A input contract, 95% assumed conversion efficiency and
 Confirm the electrical net of each exposed QFN/DFN pad. Match thermal vias, fill and paste windows to thermal needs, solder loss and process capability. Record ambient, load, measurement point and steady state. [TI QFN/SON assembly](https://www.ti.com/lit/an/slua271c/slua271c.pdf)
 
 For HDI, flex and rigid-flex get fabricator approval of materials, via spans, lamination, bend radius, dynamic life and stiffeners. Mark bends and transitions. Check trace direction, copper balance, stress concentrations, joint locations and vias. Label provisional designs pending process review.
+
+## From circuit constraints to actual copper
+
+During placement and routing, read the relevant [critical path design methods](critical-paths.md): clock branches, local decoupling, Kelvin sensing, protection paths, switching loops, gate drive, current, thermal spreading, isolation, synchronous and high-speed differential channels, and RF. The guide explains design methods, common mistakes and how to assess them. Use the [constraint record](constraints.md) for actual limits, not universal distances, widths or via counts.

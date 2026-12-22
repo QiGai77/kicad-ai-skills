@@ -40,3 +40,9 @@ These figures illustrate a choice. Local routing cannot establish whole-board co
 - For dense packages allocate escape lanes and layer transitions first; reserve space for power, ground and decoupling, then route bundles toward interfaces. When crossings concentrate, try neighboring orientation, legally swappable pins (check function and firmware), or lane assignment before adding vias. Avoid overlap between sensitive analog and switching/high-current areas.
 - Draw bounded alternatives recording coordinates, angle, side, fixed anchors, key bundles and reserved transitions/return vias. A conceptual trial is geometry, not copper connectivity. Route actual alternative copies under identical rules and compare after copper refill, DRC and schematic parity.
 - Courtyard AABBs are broad phase only: angled shapes, slots, irregular outlines, through-hole interference, enclosure heights and mating motion need real geometry or dimension drawings. One surviving candidate means one remained after prefiltering, not that it is globally optimal.
+
+## Resolve local loops during placement
+
+- Compare actual pad edges and breakout directions, not package-center distance. Allocate local capacitors by supply domain and pin/ball, checking coverage, repeated assignments and the complete supply-pin–capacitor–ground path. Reserve decoupling and escape space before placing ordinary parts.
+- Order crystals, load capacitors, feedback, protection and sensing parts by physical path. Establish entry and exit; do not separate electrically adjacent pads for cosmetic grids. Proximity to protection does not prove the signal passes through its pad.
+- Reserve differential, synchronous bus, power, isolation and thermal regions together. Allow real space for paired escape, transitions, reference bonds, wide-copper bottlenecks and thermal vias. Resolve conflict by moving adjacent blocks before hiding it with meanders, narrow traces or vias.

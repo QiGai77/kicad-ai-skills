@@ -48,3 +48,9 @@ The complete KiCad demonstration [PIC Programmer, pinned source](https://github.
 On U2, eight target-related ordinary nets were evaluated; the 0° and 270° candidate MST spans were approximately 375.396 mm and 421.896 mm. The two intermediate rotations triggered broad-phase geometry warnings. These are proxy measures of a fixed mature board, not actual new copper or certification that one orientation is optimal. The original Arduino J1 case now returns insufficient evidence (the only relevant network was supply-like), rather than a tie presented as a meaningful score.
 
 The native planner test also materializes a route in a **synthetic two-pad test PCB copy only**, then runs KiCad DRC on that copy: its unconnected count drops to zero, no active DRC errors remain, and the input hash is unchanged. This is a simple same-layer automated check with no schematic, no electrical or physical acceptance claim. Separate fixture tests exercise branch topology, two-via detours, via budget, obstacle and failed-search cases. The planner itself remains read-only.
+
+## Constraint-first update (2026-12-22)
+
+Added an explicit constraint ledger and stage-level measurements to both language editions. The simple-pair reader exercises only native straight-track endpoint geometry: matched chains, deliberate skew, mismatched layers despite equal length, matched and unmatched transitions, excessive offset, unsupported branching, missing source and unchanged inputs. All 9 new tests passed. The complete suite ran 38 tests with KiCad 10.0.8, native pcbnew, PyMuPDF and both installed project templates enabled: 38 passed, zero skipped. This verifies the tool and guide regression, not independent design quality on unseen boards.
+
+No benchmark solutions or task-specific dimensions are embedded in the skill. Actual electrical, thermal and manufacturing criteria still require project-specific sources and evidence.

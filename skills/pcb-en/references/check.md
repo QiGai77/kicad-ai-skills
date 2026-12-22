@@ -62,3 +62,10 @@ Illustrative entries:
 Lead with damage, misconnection or assembly risks, then function and fabrication, then appearance. State scope, outstanding failures, missing evidence and retest steps. Invalidate affected checks when artifacts change.
 
 Sources: [CLI](https://docs.kicad.org/10.0/en/cli/cli.html) · [Schematic](https://docs.kicad.org/10.0/en/eeschema/eeschema.html) · [Board](https://docs.kicad.org/10.0/en/pcbnew/pcbnew.html)
+
+## Stage gates and independent review
+
+- Retain candidates and [constraint evidence](constraints.md) at placement, critical routing, ordinary routing and refill. Repair the failing object first, then inspect affected neighbors, layers and returns. Preserve failed revisions rather than overwriting their reports.
+- On the final native file compare reference–pad–net mappings, fixed coordinates/angles/sides, outline and holes, stackup, project rules and net classes. Identify even small import changes; an exact-lock contract is not satisfied by silently applying a tolerance.
+- Obtain a second reviewer for consequential designs on the frozen revision, requiring counterexamples, worst values and evidence rather than just a score. Editing creates a new revision and hash; re-run affected and full-board checks. If independent review is unavailable, label self-review.
+- Distinguish CAD completion, static engineering acceptance, manufacturing readiness and physical validation. Document existing findings individually with baseline and rationale; never exempt them by default. Failed or unverified applicable hard conditions block that stage. Keep blind tests, training on known cases and physical validation separate.
