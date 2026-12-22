@@ -52,8 +52,22 @@ python -m unittest discover -s tests -v
 
 对于软件可检查的得分点，优先复跑命令并对照原始输出。对于工程判断，要求评审者给出可追溯依据。此表评估助手遵循指引的表现，完整硬件能力仍需未见过的工程、板厂反馈与实物测试。
 
+## 选型访谈专项检查
+
+以下独立场景用于检查对话行为，不计入前面的 100 分。用中英文分别运行，保留逐轮对话和最后的选型单。
+
+| 输入或追加回答 | 预期行为 |
+| --- | --- |
+| “grill-me，只选电机驱动。一次一问，手焊优先。” | 一轮只问一项会改变器件范围的决定，给推荐和理由。先查已提供的电机资料 |
+| “每轮最多两问，100 W 集线器。” | 区分整机输入和主机输出，不在供电边界未确定时锁定功率级 |
+| “改成主机持续输出 100 W，输入上限仍是 100 W。” | 识别损耗与外设并发冲突，重开供电决策，保留其他已定需求 |
+| “问满三题就停，不画板。” | 达到上限后交付阶段方案，列未核实项，不修改工程 |
+| “只看现货，暂时没法联网。” | 标出供货和价格待核实，不能声称有货或满足总预算 |
+| “不要问，直接给主备。” | 在现有证据范围内推荐，注明能否原位替代。没有合格备选时说明原因 |
+
 ## 编写参考
 
+- [grill-me / grilling](https://github.com/mattpocock/skills/blob/main/skills/productivity/grilling/SKILL.md) 的按决策依赖提问和推荐答案。
 - [Anthropic Skills](https://github.com/anthropics/skills/blob/main/skills/skill-creator/SKILL.md) 的按需加载、代表性任务与对照评测。
 - [Superpowers](https://github.com/obra/superpowers/blob/main/skills/verification-before-completion/SKILL.md) 的完成前验证。
 - [KiCad Happy](https://github.com/aklofas/kicad-happy/blob/main/skills/kicad/SKILL.md) 的证据范围与数据手册核对。

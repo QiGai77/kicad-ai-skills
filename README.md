@@ -3,13 +3,43 @@
 <p align="center">从原理图到实物调试，面向 Codex、Claude Code 和 Antigravity 的硬件设计指南。</p>
 
 <p align="center">
+  <a href="skills/pcb-zh/references/parts.md">选型访谈</a> ·
   <a href="skills/pcb-zh/SKILL.md">中文指南</a> ·
   <a href="skills/pcb-en/SKILL.md">English</a> ·
   <a href="tools/README.md">工程复核</a> ·
   <a href="mcp/README.md">MCP 配置</a>
 </p>
 
-## 从哪里开始
+[![电路设计流程，从需求确认、器件选型、原理图、布局布线、工程复核到制板装配、样机验证和工程交付](assets/workflow.svg)](assets/workflow.svg)
+
+<p align="center">
+  <a href="assets/workflow.svg">查看大图</a> ·
+  <a href="assets/workflow.excalidraw">下载源文件</a>后用 <a href="https://excalidraw.com/">Excalidraw</a> 打开
+</p>
+
+## 用 grill-me 定制选型
+
+使用 `pcb-zh` 或 `pcb-en` 时，说 **grill-me** 或「先问我再选型」。访谈已内置，无需另装插件。下面这段可以直接改成自己的需求。
+
+> grill-me，给我做一块 STM32 循迹小车的选型方案。沿用手头的 STM32F103C8T6 核心板和两台编码电机。只选驱动、电源和接口，做 5 块，新增器件每板不超过 80 元。优先立创现货和手焊封装。一次问一题，最多问三题，最后给主备料号和成本，先不画板。
+
+助手先查已有资料，再问会改变方案的问题。每题附推荐和取舍。你可以随时改预算、锁定器件或要求先出暂定方案。已确认的条件会沿用，缺少的参数和价格会单独列出。
+
+<details>
+<summary><strong>如何调整访谈与选型结果</strong></summary>
+
+| 你可以这样说 | 助手如何处理 |
+| --- | --- |
+| “只换电源芯片，板框和针序不动” | 只比较受影响的器件和外围，说明能否直接替换 |
+| “每轮问两题，成本优先，其次体积” | 同轮只问互不依赖的问题，先筛硬约束再按偏好排序 |
+| “先按现有信息给两个方案” | 跳过访谈，列出假设、备选和待查证项，合格候选不足时说明原因 |
+| “报价按 10 块算，分开列贴装费” | 区分单板小计与整批成本，注明价格来源、查询日期和缺价项 |
+
+交付的[选型单](skills/pcb-zh/references/parts.md)列出已确认需求、关键器件与封装、替代代价、预算和待验证项。只做选型时，交付选型单后就停止。继续设计时，把决定同步到电源树、引脚表和原理图。
+
+</details>
+
+## 按阶段查阅
 
 | 我想做什么 | 从这里开始 |
 | --- | --- |

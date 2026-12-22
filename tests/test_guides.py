@@ -68,6 +68,44 @@ class Guides(unittest.TestCase):
                     f"(references/{page.name})", read(base.parent / "SKILL.md")
                 )
 
+    def test_selection_entry_and_workflow(self):
+        readme = read(ROOT / "README.md")
+        self.assertIn("grill-me", readme)
+        for base in (ZH, EN):
+            entry = read(base.parent / "SKILL.md")
+            self.assertIn("grill-me", entry.split("---")[1])
+            self.assertRegex(entry, r"grill-me[^\n]+\(references/parts\.md\)")
+            self.assertIn("## grill-me", read(base / "parts.md"))
+        self.assertIn("](assets/workflow.svg)", readme)
+        svg = ET.parse(ROOT / "assets/workflow.svg").getroot()
+        ns = "{http://www.w3.org/2000/svg}"
+        self.assertEqual(svg.tag, ns + "svg")
+        self.assertTrue(svg.findtext(ns + "title"))
+        self.assertTrue(svg.findtext(ns + "desc"))
+        self.assertIn("grill-me", "".join(svg.itertext()))
+        self.assertIn('href="assets/workflow.excalidraw"', readme)
+        scene = json.loads(read(ROOT / "assets/workflow.excalidraw"))
+        self.assertEqual(scene["type"], "excalidraw")
+        elements = [e for e in scene["elements"] if not e["isDeleted"]]
+        labels = [e for e in elements if e["type"] == "text"]
+        self.assertCountEqual(
+            [e["text"] for e in labels], [n.text for n in svg.iter(ns + "text")]
+        )
+        boxes = {e["id"] for e in elements if e["type"] == "rectangle"}
+        self.assertEqual(len(boxes), 8)
+        self.assertCountEqual(
+            boxes, [e["containerId"] for e in labels if e.get("containerId")]
+        )
+        arrows = [e for e in elements if e["type"] == "arrow"]
+        self.assertEqual(len(arrows), 8)
+        for arrow in arrows:
+            for end in ("startBinding", "endBinding"):
+                self.assertIn(arrow[end]["elementId"], boxes)
+        for node in svg.iter():
+            self.assertNotIn(
+                node.tag, [ns + "script", ns + "foreignObject", ns + "image"]
+            )
+
     def test_example_math(self):
         self.assertAlmostEqual(
             1.225 * (1 + 357 * 1.001 / (100 * 0.999)), 5.61, places=2

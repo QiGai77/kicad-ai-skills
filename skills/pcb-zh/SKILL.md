@@ -1,6 +1,6 @@
 ---
 name: pcb-zh
-description: 用中文设计或审查 PCB。适用于从需求建 KiCad 工程、选型与封装核对、原理图、布局布线、减孔、ERC/DRC 排错、制板与装配文件检查。也可评审局部截图、PDF 或 Gerber，结论限于可见证据。纯固件、外壳或报告任务分别交给 firmware、case、report。
+description: 用中文设计或审查 PCB。可用 grill-me 逐轮定制器件选型、主备方案与 BOM。适用于从需求建 KiCad 工程、选型与封装核对、原理图、布局布线、减孔、ERC/DRC 排错、制板与装配文件检查。也可评审局部截图、PDF 或 Gerber，结论限于可见证据。纯固件、外壳或报告任务分别交给 firmware、case、report。
 ---
 
 # PCB 设计与审查
@@ -12,6 +12,7 @@ description: 用中文设计或审查 PCB。适用于从需求建 KiCad 工程�
 | 用户的目标 | 第一步 | 交付 |
 | --- | --- | --- |
 | 从零设计 | [定义需求](references/plan.md) → [选型与封装](references/parts.md) | 电源树、引脚表、带尺寸的分区草图，随后进入原生工程 |
+| 定制选型或换料 | [grill-me 选型访谈](references/parts.md) | 先查事实，再按依赖提问。给推荐、替代代价、成本与未决项 |
 | 画图或修接线 | [原理图](references/schematic.md) | 可编辑图纸、逐页检查、网表变化与 ERC |
 | 布局、减孔、整理走线 | [布局](references/layout.md) → [布线](references/routing.md) | 候选副本、同范围前后对比、未解决网络 |
 | 电源、高速、射频或特殊工艺 | 先查[专项规则](references/rules.md)，把适用约束带回对应步骤 | 关键路径、预算、依据与证据缺口 |

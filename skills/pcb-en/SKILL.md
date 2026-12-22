@@ -1,6 +1,6 @@
 ---
 name: pcb-en
-description: Use for PCB work in English, from designing KiCad boards and selecting parts through schematic capture, placement, routing, via reduction, ERC/DRC diagnosis and fabrication review. For screenshots, PDFs or Gerbers, limit conclusions to visible evidence. Route firmware-only, enclosure-only and report-only tasks to firmware, case and report.
+description: Use for grill-me part selection interviews, sourcing trade-offs and PCB work in English, from designing KiCad boards and selecting parts through schematic capture, placement, routing, via reduction, ERC/DRC diagnosis and fabrication review. For screenshots, PDFs or Gerbers, limit conclusions to visible evidence. Route firmware-only, enclosure-only and report-only tasks to firmware, case and report.
 ---
 
 # PCB design and review
@@ -10,6 +10,7 @@ Identify the requested outcome first. Read only the relevant guides. For existin
 | Task | Start here | Deliver |
 | --- | --- | --- |
 | New design | [Plan](references/plan.md) → [Parts](references/parts.md) | Power tree, pin map, dimensioned floorplan and native project |
+| Selection or substitution | [grill-me interview](references/parts.md) | Research first, then resolve dependent choices. Give recommendation, alternatives, cost and gaps |
 | Circuit or wiring change | [Schematic](references/schematic.md) | Editable sheets, visual review, netlist delta and ERC |
 | Placement, rerouting or fewer vias | [Placement](references/layout.md) → [Routing](references/routing.md) | Candidate copy, matched comparisons and unresolved nets |
 | Power, high speed, RF or unusual fabrication | Read the relevant [domain rules](references/rules.md) first | Critical paths, budgets, sources and gaps |

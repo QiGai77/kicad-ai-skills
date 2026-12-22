@@ -1,6 +1,46 @@
-# Parts, footprints and budgets
+# Part selection and trade-offs
 
-Resolve parts that constrain the whole board first. Start with processor package, connectors, power devices, crystals, antennas and height-limited modules.
+Start with choices that constrain the entire board, including power architecture, processor package, interfaces, antennas and height-limited modules. For a single substitution follow only the affected references and dependencies. Read the [design inputs](plan.md) and current BOM first. Preserve locked parts and pin assignments.
+
+## grill-me selection interview
+
+Start an interview on requests such as “grill-me”, “ask before selecting parts” or “walk me through the trade-offs”. For a sufficiently specified request proceed to comparison. If the user wants an immediate proposal, state assumptions and gaps without forcing an interview. This standalone mode adapts dependency-based questioning from [grill-me](https://github.com/mattpocock/skills/blob/main/skills/productivity/grill-me/SKILL.md) and [grilling](https://github.com/mattpocock/skills/blob/main/skills/productivity/grilling/SKILL.md). If the client already provides the interview, reuse its decisions and apply the engineering checks here without asking twice.
+
+**Read preferences from natural language.** No form or special syntax is required. Default to one question at a time and prefer lower redesign risk among feasible alternatives.
+
+| Setting | Behavior |
+| --- | --- |
+| Scope | Whole board, subsystem or part. Preserve fixed modules, interfaces and boundaries |
+| Pace | One question, up to N per round or all independent questions together. At a total question limit provide a provisional decision |
+| Trade-offs | Separate mandatory, preferred and acceptable. Rank cost, size, idle power, lead time, assembly and engineering effort in the user's order |
+| Sourcing | Quantity, currency, per-board or batch budget, inclusion of fabrication and assembly, supplier, date and approved alternatives |
+| Output | Recommendation, comparison, BOM or continuation into design. Explain if there is no suitable alternate |
+
+### Each round
+
+1. **Find facts first.** Inspect project files, parts, datasheets and supplier listings. Track confirmed decisions, sources, provisional assumptions and open decisions. Mark unavailable live pricing unknown. A preferred supplier does not establish stock.
+2. **Follow dependencies.** Prioritize decisions that eliminate architectures. Source and load drive power topology, roles and rates drive controllers, mechanics and assembly constrain packages, then compare sourcing. Adapt to the project. Defer anything dependent on an unanswered question.
+3. **Recommend and wait.** Ask about one trade-off per question. Explain why A is preferred, what B would change and ask whether to proceed with A. Accept custom choices. Number grouped questions and clarify only material ambiguity. Wait for a reply without inferring consent.
+4. **Update the plan.** Record decisions and effects. Skip resolved or irrelevant questions. If an upstream choice changes, reopen affected branches only. Revisit power, pins, packages, cost and validation. Present incompatible requirements and the smallest viable adjustments before relaxing anything.
+5. **Close the interview.** Deliver the comparison when no remaining question changes feasibility or ranking. On a stop, skip or question cap, deliver provisional results. Distinguish architecture chosen, part verified and ready for capture. Stop at selection if that was the request. If approval before drawing was agreed, wait for it before editing.
+
+### Example · USB hub
+
+> You asked for “100 W charging” on a four-port USB 3 hub. To reuse a 100 W adapter, I recommend treating 100 W as the total input budget. The hub itself, downstream devices and conversion losses reduce the power available to the host. A sustained 100 W to the host would require a higher input budget or a separate supply. Shall we use 100 W total input?
+
+If accepted, ask for required simultaneous downstream power next. If full host power is required, settle whether upstream power can change first. Defer power component commitments until the budget closes. See [domain rules](rules.md).
+
+## Selection brief
+
+Summarize confirmed requirements and material assumptions. Screen hard limits before comparing candidates under identical quantities, operating points, currency and cost scope. List unresolved hard limits separately. A weighted score cannot compensate for a failed requirement. Give a supported primary choice per critical function and a credible alternate when available.
+
+| Function / ref | Primary and evidence | Alternate and impact | Sourcing and checks |
+| --- | --- | --- | --- |
+| One row per function | Full MPN, package, key margins and datasheet page | Full MPN, drop-in, board change, firmware change or unverified | Quantity, supplier ID, unit cost, date, gaps and next action |
+
+Give known per-board subtotal, unpriced items and batch estimate. State inclusion of support components, PCB, assembly and shipping. Partial prices cannot establish budget compliance. Explain the trade-off and what would reverse the recommendation. Update power tree, pin map, footprints, constraints and open issues before [capture](schematic.md).
+
+## Part and substitution checks
 
 Record reference, full manufacturer part number and suffix, datasheet revision and page, land pattern, availability and lookup date. Keep supplier IDs separate. Mark unconfirmed availability explicitly. Check substitutes for pinout, thresholds, power, reset state, timing, fit and software compatibility.
 
