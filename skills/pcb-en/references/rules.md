@@ -39,18 +39,6 @@ Confirm the electrical net of each exposed QFN/DFN pad. Match thermal vias, fill
 
 For HDI, flex and rigid-flex get fabricator approval of materials, via spans, lamination, bend radius, dynamic life and stiffeners. Mark bends and transitions. Check trace direction, copper balance, stress concentrations, joint locations and vias. Label provisional designs pending process review.
 
-## Commonly missed domain checks
+## From circuit constraints to actual copper
 
-| Circuit | What to establish from actual geometry |
-| --- | --- |
-| Clock | Measure each load and ground branch separately; apply device guidance on keepouts, loading and parasitics, not whole-net length. |
-| BGA decoupling | Check supply pins/balls, domains, capacitor allocation and local loops; assess shared paths/vias while preserving escape and ground. |
-| Kelvin/ADC | Sense at the specified sense pad or controlled node independently of load current; make filters and returns symmetric as the topology requires. |
-| Buck/Boost/gate drive | Identify commutating and gate-drive outgoing/return loops by switching state; control switch-node area and verify actual feedback, bootstrap and bypass wiring. |
-| High speed and DDR | Review complete channels, byte groups and timing including layer velocity and transitions; inspect coupling, foreign copper, reference and return. |
-| RF and matching | Distinguish transmission lines, short links, series parts and shunt branches; derive cross section from actual stackup and check vias, ground and antenna clearance. |
-| Isolation | Use applicable insulation requirements to check all layers, holes, barriers, under-component copper and required interlayer projections; planar spacing is not creepage. |
-| QFN and thermal | Identify valid vias in the thermal land, actual connections to target layers and spreading copper; no release without required fill, stencil and temperature checks. |
-| Power trunks | Inspect true minimum copper section across the entire path, parallel-layer attachment at both ends and transition sharing; static estimates are not thermal verification. |
-
-These identify what to inspect, not universal distances, widths, via counts or temperature rise. Obtain values from the [constraint record](constraints.md). Do not transfer case-specific thresholds to unrelated parts, interfaces or fabricators.
+During placement and routing, read the relevant [critical path design methods](critical-paths.md): clock branches, local decoupling, Kelvin sensing, protection paths, switching loops, gate drive, current, thermal spreading, isolation, synchronous and high-speed differential channels, and RF. The guide explains design methods, common mistakes and how to assess them. Use the [constraint record](constraints.md) for actual limits, not universal distances, widths or via counts.

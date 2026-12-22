@@ -49,7 +49,7 @@ AI 从用途出发，默认一次问一个关键问题，帮你确定预算、�
 | --- | --- |
 | 新设计、选型 | [需求与尺寸](skills/pcb-zh/references/plan.md) · [选型与封装](skills/pcb-zh/references/parts.md) · [典型电路与开源案例](skills/pcb-zh/references/circuit-patterns.md) |
 | 原理图、PCB | [原理图](skills/pcb-zh/references/schematic.md) · [布局](skills/pcb-zh/references/layout.md) · [布线](skills/pcb-zh/references/routing.md) · [多网规划](skills/pcb-zh/references/routing-planner.md) |
-| 高速、电源、模拟与射频 | [专项规则](skills/pcb-zh/references/rules.md) |
+| 高速、电源、模拟与射频 | [专项规则](skills/pcb-zh/references/rules.md) · [关键路径设计方法](skills/pcb-zh/references/critical-paths.md) |
 | 评审、排错 | [检查](skills/pcb-zh/references/check.md) · [排错](skills/pcb-zh/references/fixes.md) · [视觉验收](skills/pcb-zh/references/visual-acceptance.md) |
 | 准备打样 | [制造、装配与上电](skills/pcb-zh/references/release.md) |
 | 配套开发 | [固件](skills/firmware/SKILL.md) · [Blender 外壳](skills/case/SKILL.md) · [项目报告](skills/report/SKILL.md) |
@@ -118,7 +118,7 @@ cp -R ./skills/* "$HOME/.agents/skills/"
 | --- | --- |
 | 软件回归 | 38 项不同自动化用例通过（含原生 KiCad Python 测试）。 |
 | 原生工程 | Arduino Uno Shield、STM32H7 DevEBox、PIC Programmer，实际 KiCad 10.0.8 检查并保留源工程。 |
-| 电路知识 | 6 类典型电路，6 个读取原生 PCB 的固定版本案例、4 个嘉立创索引级候选。 |
+| 电路知识 | 6 类典型电路，14 类关键路径设计知识，6 个读取原生 PCB 的固定版本案例、4 个嘉立创索引级候选。 |
 | 完整工程交付 | 尚未完成所有 20 个任务三轮独立评测、制造反馈和实板测量。 |
 
 查看 [工程回归记录](tests/engineering_validation.md) 和 [95/100 独立验收标准](tests/README.md)。布线规划只是候选，DRC 零错误不等于电气正确，更不等于量产放行。
