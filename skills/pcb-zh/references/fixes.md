@@ -1,12 +1,12 @@
-# PCB 与原理图避坑经验库（仅出错时按需读取）
+# 故障排查
 
-> **用法**：刚开始设计时不用读。出现 ERC/DRC 报错、API 异常或布线卡住时再翻。新问题解决后，先按 `现象 → 原因 → 改法` 写到工程目录的 `lessons-pending.md`，确认靠谱后再合并到这里。
+遇到 ERC、DRC、脚本或布线问题时，按现象查找。解决后，把现象、原因和修复步骤写入工程目录的 `lessons-pending.md`，确认后再收录。
 
 ---
 
-## 1. KiCad 10 Python (`pcbnew`) 与 CLI 常见坑
+## 1. KiCad 10 Python (`pcbnew`) 与 CLI 常见问题
 
-### 1.1 明明设置了 `SetClearance(mm(0.127))`，DRC 仍按 `0.2000 mm` 报间距违规
+### 1.1 设置了 `SetClearance(mm(0.127))`，DRC 仍按 `0.2000 mm` 报间距违规
 - **现象**：`kicad-cli pcb drc` 在 0.40 mm / 0.50 mm 间距 QFN/QFP 焊盘上报错 `[clearance]: 间距违规 (间距 0.2000 mm; 实际 0.14xx mm)`，似乎忽略了板级间距。
 - **根因**：KiCad 10 的 `Default` 网络类默认清零值为 `200000 nm`（`0.200 mm`），会覆盖 `ds.m_TrackClearance`。
 - **精确修复**：在 `pcbnew` 脚本中显式修改 `Default` 网络类的间距：
@@ -66,7 +66,7 @@
 
 ### 4.3 生成的原理图无法加载或没有分区框
 - **定位**：按 CLI 报告的行列查找第一个非法字段。括号配平无法保证语法正确。居中文字可省略 `justify`，不要写 `(justify center)`。
-- **修复**：KiCad 10.0.8 实测支持顶层 `rectangle` 和闭合 `polyline`。参考 [分区示例](layout-playbook.md)，把框和标题放在图纸层级。先用 ERC 验证可读，再导出 SVG 确认图上实际可见。
+- **修复**：KiCad 10.0.8 实测支持顶层 `rectangle` 和闭合 `polyline`。参考 [分区示例](schematic.md)，把框和标题放在图纸层级。先用 ERC 验证可读，再导出 SVG 确认图上实际可见。
 
 ### 4.4 DRC 显示零差异，但未执行原理图一致性检查
 - **现象**：缺少同名原理图时，KiCad 10.0.8 可能仍返回退出码 0 和空的 `schematic_parity`，错误写在标准错误流。

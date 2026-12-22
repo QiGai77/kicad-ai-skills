@@ -1,4 +1,6 @@
-# 专项电路 PCB 布局布线规则参考（中文版）
+# 专项设计规则
+
+按电路类型查阅。实际参数以器件手册、板厂工艺和项目约束为准。
 
 提炼自 25+ Bilibili 硬件工程实战教程（凡亿教育、硬件十万个为什么、阿杜带你学高速、废土科学实验室、嘉立创EDA专业版实战、KiCad实战）及立创开源广场（OSHWHub）验证量产工程。
 
@@ -75,7 +77,7 @@
 - **散热焊盘与过孔矩阵**：QFN/DFN/PD-SoC 底部暴露焊盘下方打规则散热孔阵（`0.3 mm` 孔径、`0.8–1.0 mm` 间距）；钢网层（Paste Mask）做分格开窗（50–70% 井字窗）防止回流焊浮高连锡。
 - **规整阵列与丝印**：LED、按键、测试点成排对齐并加丝印功能框；丝印字高 `>= 0.8 mm`（推荐 `1.0 mm`）、线宽 `>= 0.14–0.15 mm`、朝向统一、零压铜皮。
 
-## 10. 立创开源广场常见实战“深坑”核查清单
+## 10. 常见问题检查表
 1. **电源瞬态**。按具体芯片和外设的并发负载核算峰值、压差和温升。以[原版 ESP32 单电源](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32/schematic-checklist.html)为例，官方建议 3.3 V、供电能力至少 500 mA，主电源入口至少 10 µF。其他型号查各自手册。
 2. **电平兼容**。核对两端输入门限、最高允许电压、供电状态和上拉电压。STM32 的 FT 要按引脚与工作模式确认，参见 [AN4899 §5.2](https://www.st.com/resource/en/application_note/an4899-guidelines-for-gpio-hardware-settings-and-lowpower-consumption-on-stm32-mcus-stmicroelectronics.pdf)。不兼容时设计合适的电平转换，单靠串联限流电阻不能保证电平合规。
 3. **USB Type-C**。按第 2 节核查 CC 终端，正反插都验证供电和数据连接（如有）。

@@ -1,4 +1,6 @@
-# Domain-Specific PCB Layout Rules Reference
+# Design rules by circuit
+
+Choose the circuit type below. Check values against component datasheets, fabrication limits and project requirements.
 
 Comprehensive rules distilled from 25+ Bilibili hardware tutorials (凡亿教育, 硬件十万个为什么, 阿杜带你学高速, 废土科学实验室, 嘉立创EDA专业版实战, KiCad实战) and OSHWHub verified open-source boards.
 

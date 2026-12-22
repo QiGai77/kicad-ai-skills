@@ -1,6 +1,6 @@
-# PCB & Schematic Lessons Learned (Error-Only Reference)
+# Troubleshooting
 
-> **How to use**: no need to read this at the start. Check it when you hit ERC/DRC errors, API failures or a routing dead end. After solving a new issue, write `Symptom → Cause → Fix` to `lessons-pending.md` in the project folder first; merge it here once confirmed.
+Look up ERC, DRC, scripting and routing issues by symptom. Record the symptom, cause and fix in the project’s `lessons-pending.md`. Add the entry here after verification.
 
 ---
 
@@ -66,7 +66,7 @@
 
 ### 4.3 Generated schematics fail to load or lack section frames
 - **Diagnose** the first invalid field using the CLI line and column. Balanced parentheses alone cannot validate the file. Omit `justify` for centered text instead of writing `(justify center)`.
-- **Fix** by placing the graphic and title at sheet level as in the [section example](layout-playbook.md). KiCad 10.0.8 accepts both top-level `rectangle` and closed `polyline` objects. Run ERC to check loading and export SVG to confirm visibility.
+- **Fix** by placing the graphic and title at sheet level as in the [section example](schematic.md). KiCad 10.0.8 accepts both top-level `rectangle` and closed `polyline` objects. Run ERC to check loading and export SVG to confirm visibility.
 
 ### 4.4 Empty parity list when DRC skipped the comparison
 - **Symptom**. With the matching schematic missing, KiCad 10.0.8 can return exit code 0, an empty `schematic_parity` and a diagnostic on stderr.
