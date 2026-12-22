@@ -1,20 +1,32 @@
-# Schematic design and review
+# Schematic capture
 
-**Schematic** · [Placement](layout.md) · [Routing](routing.md)
+Read [Parts](parts.md) first. Trace inputs, outputs, power and faults per block. For new designs validate power and critical interfaces before duplicating channels.
 
-> Adapt these defaults to the project and document the trade-offs.
+## Capture and inspection
 
-1. **Draw the sections on the sheet**. For an MCU board, place input and regulation on the left, MCU and decoupling in the middle, clock/reset/boot near their pins and debug and expansion headers on the right. Adapt the blocks or split sheets as needed. Reserve space for headings and connections before placing parts. Use unfilled graphics for frames. Keep electrical wires for connections. Check the names and scopes of labels at both ends of cross-block nets.
-2. **Zero Overlapping Text**:
-   - Place `Reference` and `Value` cleanly to the side (`justify left` for vertical `R`/`C`) or cleanly above/below horizontal parts—avoid overlapping component bodies or wires.
-   - **Hide `LCSC` / `MPN` properties on the schematic canvas** (`hide` effect) while keeping them in the schematic data and exporting them to `bom_lcsc.csv`.
-   - **Hide `pin_names` and `pin_numbers` on all power symbols** (`power:GND`, `power:+3V3`, `power:+5V`, `power:PWR_FLAG`) so no vertical pin-name text clutters power arrows or ground triangles.
-3. **Orthogonal Stepped Power Stubs & Clean ERC**:
-   - Extend power pins (`VCC_3V3`, `VBUS_5V`, `GND`) with orthogonal stepped wires (`5.08–25.4 mm`) away from adjacent `global_label`s so power symbols always point UP (`+3V3`/`+5V`) or DOWN (`GND`) with zero collisions.
-   - Trace the real supply first. Add `PWR_FLAG` to a verified passive-fed power net only when it lacks a `power_out` driver. Skip rails already driven by an LDO output. For undriven signals, check wiring and pin types.
-   - Fill the title block, run ERC and export the actual project with `kicad-cli sch export svg -o review/ board.kicad_sch`. Zoom into each page to check frame clearances, headings, wires and crowded labels.
+1. Organize sheets by power and signal flow. Show interfaces, domains, revision and destinations. Check ports by instance path for repeated sheets. Distinguish local, global and hierarchical labels.
+2. Check physical pin numbers, supplies, grounds, exposed pads, unused units, reserved pins, reset and mode pins. Mark only pins that may be left open as unconnected.
+3. Use wires and junctions for electrical connections. Use graphics for frames. Highlight doubtful intersections and check pin endpoints. Expand buses and check indices, polarity, merged names and unintended joins between repeated channels.
+4. Keep references, values, direction and necessary notes legible. Store long part numbers as fields and select them explicitly for export. Mark startup defaults, addresses and mutually exclusive options. Inspect each PDF or SVG page for clipping, overlaps and print readability.
 
-**KiCad 10 section example**. Insert these two graphic objects directly inside `(kicad_sch …)`, outside `(lib_symbols …)`. Coordinates are in mm. Adjust the bounds and heading and generate a fresh UUID for every new object.
+| Circuit | Ask | Evidence |
+| --- | --- | --- |
+| Power | Where can energy enter, including reverse paths and powered-off ports? | Trace every load back to its source, enables, protection and recovery |
+| Controller | Do reset, boot, clocks, programming or debugging compete? | Compare reset and runtime modes, pulls and firmware map |
+| Ports | Are direction, thresholds, termination, addresses, wiring and reference compatible? | Pin-to-net table in mating view, including harness |
+| Sensing | Which side is sensed? What happens under faults? | Feedback, reference, Kelvin connections and protection paths |
+
+For undriven power inputs trace the physical source first. Consider [PWR_FLAG](https://docs.kicad.org/10.0/en/eeschema/eeschema.html#pwr_flag) only for a genuinely supplied net lacking a declared power output, such as passive connector power. Check duplicate drivers before adding flags. Check signal direction and continuity separately.
+
+## Synchronize the board
+
+After annotation, part selection, DNP and footprint mapping, run [ERC and netlist export](check.md). Update PCB from schematic. Preview additions, deletions, replacements, relinking and net changes. Unexpected mass recreation calls for checking UUIDs, sheet paths and reannotation. Inspect mechanical parts, locks and board-only items individually.
+
+For graphics-only edits compare sheet instance, reference, pin, net and electrical type before and after. Accept only intended functional changes. Reload and export before checking PCB parity.
+
+## KiCad 10 frame example
+
+Insert these objects at the schematic root outside `lib_symbols`. Coordinates are in mm. Adapt bounds to available space and assign a fresh UUID per object. Preserve unknown fields with an editor or parser. Reload and inspect the export.
 
 ```scheme
 (rectangle (start 20 20) (end 85 65)
