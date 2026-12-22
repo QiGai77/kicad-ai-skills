@@ -8,6 +8,7 @@
 | 原理图 | [sheet_review.py](sheet_review.py) | 逐页图纸、文字检查和引脚表 |
 | PCB | [board_review.py](board_review.py) | 目标相关多端布局估算、通道比较和可选的局部试布 |
 | 普通网候选 | [routing_plan.py](routing_plan.py) | 只读多网、多端、层间通孔规划与失败原因 |
+| 关键网几何复核 | [critical_review.py](critical_review.py) | 指定简单差分链的端点路径长、层序和换层匹配 |
 | PCB 视觉预检 | [visual_review.py](visual_review.py) | 丝印、焊盘包络、朝向、短线与异常角度候选 |
 
 ## 开始复核
@@ -56,3 +57,28 @@ python tools/project_review.py ./board/board.kicad_pro ./review --ref U1
 - 参考了 [kicad-happy 的证据记录方法](https://github.com/aklofas/kicad-happy/blob/6b9767e19979cdef91631573753b1547efdbeab9/skills/kicad/SKILL.md)，工具在本仓库独立实现。
 
 布局与布线实践参考（未引入外部代码或依赖）：[KiCadRoutingTools](https://github.com/drandyhaas/KiCadRoutingTools/tree/main/.claude/skills)的候选试布和分项排名；[kicad-pcb-workflow](https://github.com/hminhphi/kicad-pcb-workflow/tree/main/skills)的通道顺序与局部重布；[pcb-layout-design](https://github.com/zhbi98/pcb-layout-design/blob/main/SKILL.md)的整束约束；[KiCad PCB Designer](https://github.com/Novin3dp/claude-KiCad-pcb-designer-skill)的扇出保护；[pcb-place](https://github.com/mccartyp/pcb-place)、[kicad-clean-pcb](https://github.com/haohao-0725/PCB_Layout_with_AGENT_in_KiCAD)、[studio-edul](https://github.com/studio-edul/pcb-layout-skill)的机械/布局预检，以及 [power-pcb-design](https://github.com/ChengminLi/AI-PCB-layout)和[嘉立创工作流](https://github.com/zhoushoujianwork/easyeda-agent)的关键回路与回流优先级。
+
+### 关键网几何复核
+
+准备独立约束 JSON，明确两条实际网络与同一逻辑方向的起始焊盘。以下数值仅为合成测试例，不是实际接口规范。
+
+```json
+{
+  "pairs": [{
+    "members": [
+      {"net": "/P", "start_ref": "J1", "start_pad": "1"},
+      {"net": "/N", "start_ref": "J1", "start_pad": "2"}
+    ],
+    "source": "合成测试约束（实际工程替换为手册章节、计算或确认需求）",
+    "max_skew_mm": 0.05,
+    "max_transition_offset_mm": 1.1
+  }]
+}
+```
+
+```bash
+/usr/bin/python3 tools/critical_review.py board.kicad_pcb critical.json > critical-report.json
+/usr/bin/python3 -m unittest discover -s tests -p test_critical_review.py -v
+```
+
+仅支持精确焊盘中心接入的双 SMD 端点直线段链、分层端点及独立通孔；支路、弧线、同网铺铜、非中心连接和复杂孔结构标未验证。长度是 XY 导体中心线长度，不含过孔垂直长度或传播延时。换层偏移为匹配过孔中心的 XY 距离。统计不检测铜边间隙、参考面、异网走廊侵入或完整网连通。PASS 只表示这些几何指标符合调用者给的规则；退出码 0/1/2 分别表示指定指标通过/失败/未验证或输入错误。只读源哈希前后比对，不写回 PCB，不提供制造放行。

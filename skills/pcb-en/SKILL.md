@@ -24,7 +24,8 @@ Identify the requested outcome first. Read only the relevant guides. For existin
 3. **Conditional guidance** applies after checking part suffix, package, supply mode, stackup and operating conditions. Use **preferences** such as via count, single-sided assembly and alignment to rank feasible designs. Treat **examples** as records of a specific diagnosis.
 4. For new boards show functional blocks and a dimensioned sketch before drawing, respecting agreed approval points. Capture a baseline before revisions. Check authorization before changing pin assignments, interfaces, outline or protection. Never hide diagnostics, weaken constraints or falsify pin types to obtain a clean report.
 5. Record candidate coverage, failure causes and unknowns from the first comparison. Separate routing proxies, native connectivity, manufacturer DFM and physical measurements. Do not rank invariant placement estimates; ordinary-net planning never replaces specialized high-speed, power or RF review.
-6. Recheck final artifacts. Explain the impact of missing models, tools and interrupted checks. Deliver completed work separately from outstanding verification.
+6. Build sourced [engineering constraints](references/constraints.md) for critical nets before placement and measure during candidate routing, not only after connectivity is complete. Satisfy loop, topology, reference and manufacturing conditions before reducing vias or polishing appearance.
+7. Recheck final artifacts. Explain the impact of missing models, tools and interrupted checks. Deliver completed work separately from outstanding verification.
 
 Lead with the most consequential issue or result. For each important claim, identify the object, requirement and source, observation, evidence and next action. Use **pass / fail / unverified / not applicable**. Explain exclusions and existing defects.
 
