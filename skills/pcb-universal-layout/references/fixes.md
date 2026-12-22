@@ -1,6 +1,6 @@
-# PCB & Schematic Lessons Learned (Error-Only Reference)
+# Troubleshooting
 
-> **How to use**: no need to read this at the start. Check it when you hit ERC/DRC errors, API failures or a routing dead end. After solving a new issue, write `Symptom → Cause → Fix` to `lessons-pending.md` in the project folder first; merge it here once confirmed.
+Look up ERC, DRC, scripting and routing issues by symptom. Record the symptom, cause and fix in the project’s `lessons-pending.md`. Add the entry here after verification.
 
 ---
 

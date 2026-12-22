@@ -1,10 +1,10 @@
 # Stackup and placement
 
-[Schematic](schematic.md) · [Placement](layout-playbook.md) · [Routing](routing.md)
+[Schematic](schematic.md) · **Placement** · [Routing](routing.md)
 
-> Defaults and rules of thumb. Adjust them when the project calls for it; just note why.
+> Adapt these defaults to the project and document the trade-offs.
 
-## Step 1: Stackup, Assembly Strategy & Mechanical Lock-In
+## Stackup, Assembly Strategy & Mechanical Lock-In
 
 1. **Choose Layer Count by Complexity (Not Habit)**:
    - **2-Layer (`F.Cu` / `B.Cu`)**: Low-speed MCU boards, simple sensors, basic DC-DC, 2-pin/4-pin headers. Keep `B.Cu` as intact as possible for GND return; use `F.Cu` for main routing.
@@ -25,7 +25,7 @@
 
 ---
 
-## Step 2: Topology-Driven Placement (Minimize Flylines & Crossings)
+## Topology-Driven Placement (Minimize Flylines & Crossings)
 
 1. **Hub-and-Spoke Partitioning**:
    - Place the main controller (`MCU`/`SoC`/`FPGA`) near the center or at the hub of its peripheral banks.

@@ -5,10 +5,22 @@ description: 硬件项目完成后写课程/课题设计报告（LaTeX 优先，
 
 # 硬件设计报告
 
-1. **先问格式**：学校或老师有没有模板、字数、必须有的章节？有模板就照模板来。
-2. **默认结构**（没有模板时）：设计目标与指标 → 系统方案与框图 → 器件选型与 BOM（附选型理由）→ 原理图分模块分析 → PCB 叠层、布局与布线思路 → ERC/DRC 结果 → 2D/3D 渲染与实物照片 → 问题与改进。
-3. **素材都从工程里取**：BOM 优先用 `bom_lcsc.csv`，缺失时导出 KiCad BOM 并标记未核实料号，原理图和 PCB 图用 `kicad-cli sch export pdf/svg`、`kicad-cli pcb render` 导出，ERC/DRC 结果用工具实际输出，别手写数字。
-4. **输出**：有 LaTeX 就写 `report.tex` 并编译出 `report.pdf`（中文用 ctex）；没有就用 `python-docx` 生成 `report.docx`。图表都要编号并在正文里引用。
+## 报告结构
+
+优先采用学校或老师的模板，确认字数和必写章节。没有模板时，按以下顺序组织内容。
+
+| 章节 | 内容 |
+| --- | --- |
+| 设计目标 | 需求、技术指标与系统框图 |
+| 硬件方案 | 器件选型依据、BOM 与各模块原理图 |
+| PCB 设计 | 叠层、器件布局与关键网络布线 |
+| 验证与改进 | ERC、DRC、二维图纸、三维渲染、实物照片及待改进项 |
+
+## 图表与排版
+
+- 优先读取 `bom_lcsc.csv`。缺失时从 KiCad 导出 BOM，标注尚未核实的料号。
+- 用 `kicad-cli sch export pdf` 或 `kicad-cli sch export svg` 导出原理图，用 `kicad-cli pcb render` 渲染板图。检查数据取自实际运行结果。
+- 有 LaTeX 环境时编写 `report.tex` 并编译为 `report.pdf`，中文使用 ctex。否则用 `python-docx` 生成 `report.docx`。图表逐一编号并在正文引用。
 
 ## 证据与交付
 

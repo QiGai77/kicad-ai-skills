@@ -1,10 +1,8 @@
 # Schematic design and review
 
-[Schematic](schematic.md) · [Placement](layout-playbook.md) · [Routing](routing.md)
+**Schematic** · [Placement](layout.md) · [Routing](routing.md)
 
-> Defaults and rules of thumb. Adjust them when the project calls for it; just note why.
-
-## Step 0: Native schematic sections and review
+> Adapt these defaults to the project and document the trade-offs.
 
 1. **Draw the sections on the sheet**. For an MCU board, place input and regulation on the left, MCU and decoupling in the middle, clock/reset/boot near their pins and debug and expansion headers on the right. Adapt the blocks or split sheets as needed. Reserve space for headings and connections before placing parts. Use unfilled graphics for frames. Keep electrical wires for connections. Check the names and scopes of labels at both ends of cross-block nets.
 2. **Zero Overlapping Text**:

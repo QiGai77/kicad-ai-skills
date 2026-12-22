@@ -1,10 +1,10 @@
 # Routing, copper pours and silkscreen
 
-[Schematic](schematic.md) · [Placement](layout-playbook.md) · [Routing](routing.md)
+[Schematic](schematic.md) · [Placement](layout.md) · **Routing**
 
-> Defaults and rules of thumb. Adjust them when the project calls for it; just note why.
+> Adapt these defaults to the project and document the trade-offs.
 
-## Step 3: Priority-Ordered Routing (Channel & Bus Thinking)
+## Priority-Ordered Routing (Channel & Bus Thinking)
 
 Use the following routing order as a starting point. Revisit placement if channels become congested.
 
@@ -30,7 +30,7 @@ Use the following routing order as a starting point. Revisit placement if channe
 
 ---
 
-## Step 4: Copper Pour, Teardrops & Silkscreen Craft
+## Copper Pour, Teardrops & Silkscreen Craft
 
 1. **Copper Pour (`GND`)**:
    - On 2-layer boards, pour `GND` on **both `F.Cu` and `B.Cu`** (unless a specific high-voltage creepage or RF antenna keepout forbids copper).

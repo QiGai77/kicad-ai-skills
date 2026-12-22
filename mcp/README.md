@@ -31,4 +31,8 @@ python mcp/kicad-quality/server.py --root ./project --drc board.kicad_pcb
 python -m pip install -r mcp/kicad-quality/requirements.txt
 ```
 
-将 [JSON 示例](examples/mcp_config.example.json) 中的 `kicad-quality` 或 [Codex TOML 示例](examples/codex-quality.example.toml) 合并到客户端配置。把占位符换成绝对路径，使用安装了依赖的 Python 解释器。JSON 中另一个 `kicad` 服务需要独立安装的 Node.js 项目，仅使用质量检查时可省略。连接后运行 `quality_doctor` 核对工程根目录和 CLI 版本。
+1. 选择 [Codex 配置](examples/codex.toml) 或 [JSON 配置](examples/mcp.json)，把 `kicad-quality` 一节合并到客户端配置。
+2. 将占位符换成绝对路径，确认 Python 解释器已安装所需依赖。
+3. 连接后运行 `quality_doctor`，核对工程根目录和 KiCad CLI 版本。
+
+JSON 模板还包含独立的 Node.js 服务 `kicad`。只运行质量检查时，可以省略这一项。
