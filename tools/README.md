@@ -25,7 +25,7 @@ python tools/project_review.py ./board/board.kicad_pro ./review --ref U1
 
 ### 布局
 
-用 `--ref` 指定主控，比较四种相对朝向下双焊盘网络的平面连线总长与严格交叉数。只估算飞线，不旋转实板。要减孔，请在副本上用相同范围和规则做[候选试布](../skills/pcb-universal-layout-zh/references/layout.md)，先验连通、规则和回流，再比信号孔、线长和折弯。回流、功率和散热孔单列。
+用 `--ref` 指定主控，比较四种相对朝向下双焊盘网络的平面连线总长与严格交叉数。只估算飞线，不旋转实板。要减孔，请在副本上用相同范围和规则做[候选试布](../skills/pcb-zh/references/layout.md)，先验连通、规则和回流，再比信号孔、线长和折弯。回流、功率和散热孔单列。
 
 ### 布线
 

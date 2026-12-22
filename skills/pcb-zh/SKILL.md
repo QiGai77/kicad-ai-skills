@@ -1,5 +1,5 @@
 ---
-name: pcb-universal-layout-zh
+name: pcb-zh
 description: KiCad 原理图和 PCB 设计、改板、评审与排错。适用于 KiCad、嘉立创EDA专业版和 tscircuit。
 ---
 
@@ -28,4 +28,4 @@ description: KiCad 原理图和 PCB 设计、改板、评审与排错。适用�
 - [专项规则](references/rules.md) · 电源、高速、射频等
 - [排错记录](references/fixes.md) · ERC、DRC、FieldLog-06
 
-新经验先写入工程的 `lessons-pending.md`，确认后再纳入技能。固件、外壳、报告分别用 `mcu-firmware`、`pcb-enclosure-blender`、`hw-design-report`。
+新经验先写入工程的 `lessons-pending.md`，确认后再纳入技能。固件、外壳、报告分别用 `firmware`、`case`、`report`。

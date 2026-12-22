@@ -1,5 +1,5 @@
 ---
-name: pcb-enclosure-blender
+name: case
 description: 按 KiCad PCB 的尺寸和开孔，用 Blender 4.5 做配套外壳（.blend + .stl + 渲染图）。在用户要给已画好的板子做外壳、底座、顶盖或 3D 打印件时使用。Make a Blender enclosure that fits a finished KiCad board.
 ---
 

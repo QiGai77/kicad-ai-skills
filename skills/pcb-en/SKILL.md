@@ -1,11 +1,11 @@
 ---
-name: pcb-universal-layout
+name: pcb-en
 description: Design, revise, review, or debug schematics and PCBs in KiCad, EasyEDA Pro, or tscircuit.
 ---
 
 # PCB design
 
-The Chinese edition, `pcb-universal-layout-zh`, takes precedence if the two differ.
+The Chinese edition, `pcb-zh`, takes precedence if the two differ.
 
 1. **Define the board.** Check power, interfaces, pin mapping, outline, mounting holes, and actual package sizes. For a new board, show functional zones and a dimensioned floorplan for approval. For revisions, work on a copy and capture a baseline. Review-only work leaves sources untouched.
 2. **Schematic first.** Use native grouping frames or hierarchical sheets, then export and inspect each sheet. Verify parts, module pinouts, logic levels, and voltage ratings against source documents. Mark unknowns. Resolve anything that changes wiring or packages before proceeding.
@@ -22,4 +22,4 @@ In the full repo use `tools/project_review.py`. For standalone use, run `kicad-c
 - [Domain rules](references/rules.md) · power, high-speed signals and RF
 - [Troubleshooting](references/fixes.md) · ERC, DRC and FieldLog-06
 
-Record new findings in a project-local `lessons-pending.md` before adding approved lessons to the skill. Use `mcu-firmware`, `pcb-enclosure-blender`, or `hw-design-report` for those deliverables.
+Record new findings in a project-local `lessons-pending.md` before adding approved lessons to the skill. Use `firmware`, `case`, or `report` for those deliverables.

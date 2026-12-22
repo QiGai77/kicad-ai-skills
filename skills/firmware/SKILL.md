@@ -1,5 +1,5 @@
 ---
-name: mcu-firmware
+name: firmware
 description: 为 STM32、ESP32、51、RP2040 等板卡写固件、驱动外设、调试烧录和排查上电问题。
 ---
 

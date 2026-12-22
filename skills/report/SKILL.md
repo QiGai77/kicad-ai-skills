@@ -1,5 +1,5 @@
 ---
-name: hw-design-report
+name: report
 description: 硬件项目完成后写课程/课题设计报告（LaTeX 优先，没有 LaTeX 环境时用 python-docx 出 .docx）。在用户要交实验报告、课设报告、项目总结文档时使用。Write a course or project design report for a finished hardware board.
 ---
 
