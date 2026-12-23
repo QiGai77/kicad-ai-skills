@@ -54,3 +54,15 @@ The native planner test also materializes a route in a **synthetic two-pad test 
 Added an explicit constraint ledger and stage-level measurements to both language editions. The simple-pair reader exercises only native straight-track endpoint geometry: matched chains, deliberate skew, mismatched layers despite equal length, matched and unmatched transitions, excessive offset, unsupported branching, missing source and unchanged inputs. All 9 new tests passed. The complete suite ran 38 tests with KiCad 10.0.8, native pcbnew, PyMuPDF and both installed project templates enabled: 38 passed, zero skipped. This verifies the tool and guide regression, not independent design quality on unseen boards.
 
 No benchmark solutions or task-specific dimensions are embedded in the skill. Actual electrical, thermal and manufacturing criteria still require project-specific sources and evidence.
+
+## Joint placement regression
+
+Use [ANAVI TB6612](https://github.com/AnaviTechnology/anavi-tb6612/tree/3e12c15ee733341233bc517981a958e2762468d9) at that revision. Set KICAD_ANAVI_BOARD to the absolute path of anavi-tb6612.kicad_pcb. With KiCad Python and sexpdata installed run:
+
+```bash
+python -m unittest discover -s tests -p test_placement_search.py -v
+```
+
+The test checks the pinned hash, drops top-level segments, vias, arcs and zones **only in a temporary fixture**, then compares 16 combinations using [motor-placement.json](motor-placement.json). On KiCad 10.0.8 candidate 10 shifts C3 and C4 by (0, −2) mm. The U1.20 → C4.1 → C4.2 → U1.18 → U1.20 center perimeter changes from 22.511448 to 18.636478 mm. U1.20 to C3.1 changes from 6.613540 to 4.646386 mm. The original input bytes were unchanged. These illustrative bounds test search behavior only. No power routing, board improvement, thermal result or electrical compliance is inferred.
+
+A separate native two-part synthetic fixture compares the same ordinary signal at four poses. Planned lengths were 6, 4, 4 and 2 mm. A shorter off-grid pose was rejected. Two 0.20 mm parallel lines 0.50 mm apart on center route in either order with 0.20 mm clearance. Raising one clearance to 0.35 mm blocks coexistence in both orders.

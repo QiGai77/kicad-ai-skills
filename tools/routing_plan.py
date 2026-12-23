@@ -54,6 +54,7 @@ class Obstacle:
     layers: frozenset[str]
     owner: str | None = None
     pad: bool = False
+    clearance: int = 0
 
 
 @dataclass(frozen=True)
@@ -98,9 +99,9 @@ def route(net, obstacles, extent, copper, step, budget):
     via_margin = (net.via+1)//2 + net.space
     via_bounds = Rect(extent.x1+via_margin, extent.y1+via_margin,
                       extent.x2-via_margin, extent.y2-via_margin)
-    planar = {l: [o.box.expand(margin) for o in obstacles if l in o.layers and
+    planar = {l: [o.box.expand((net.width+1)//2 + max(net.space, o.clearance)) for o in obstacles if l in o.layers and
                  not (o.pad and o.owner == net.name)] for l in net.layers}
-    via_boxes = [o.box.expand(via_margin) for o in obstacles if o.layers.intersection(copper)]
+    via_boxes = [o.box.expand((net.via+1)//2 + max(net.space, o.clearance)) for o in obstacles if o.layers.intersection(copper)]
     def blocked(a,b,l):
         return not allowed.has(*b) or any(r.hit(a,b) for r in planar[l])
     def states(t):
@@ -175,9 +176,8 @@ def reservations(net, paths, copper):
             via=a[2]!=b[2]
             rad=math.ceil((net.via if via else net.width)/2)
             box=Rect(min(a[0],b[0])-rad,min(a[1],b[1])-rad,max(a[0],b[0])+rad,max(a[1],b[1])+rad)
-            # Reserve owner's clearance too: treating both margins cumulatively
-            # is conservative and can reject a valid route.
-            out.append(Obstacle(box.expand(net.space),frozenset(copper if via else [a[2]])))
+            # One edge-to-edge gap, using the stricter of the two selected nets.
+            out.append(Obstacle(box, frozenset(copper if via else [a[2]]), clearance=net.space))
     return out
 
 
@@ -205,10 +205,39 @@ def compare(nets, obstacles, extent, copper, step, budget_per_order):
     return sorted(results,key=lambda r:(-len(r['routed']),r['through_vias'],r['length_mm'],r['order']))
 
 
+def validate_rectangle(lines):
+    """Each boundary interval must be covered exactly once, including split sides."""
+    axes = [list(t) for t in zip(*(p for line in lines for p in line))]
+    limits = [(min(t), max(t)) for t in axes]
+    sides = {(i, v): [] for i in (0, 1) for v in limits[i]}
+    if len(sides) != 4:
+        raise ValueError("degenerate outline")
+    for a, b in lines:
+        axis = 0 if a[0] == b[0] else 1
+        key = (axis, a[axis])
+        if a == b or a[axis] != b[axis] or key not in sides:
+            raise ValueError("unsupported board outline")
+        sides[key].append(sorted((a[1-axis], b[1-axis])))
+    for (axis, _), spans in sides.items():
+        cursor, end = limits[1-axis]
+        for lo, hi in sorted(spans):
+            if lo != cursor:
+                raise ValueError("gap or overlap in board outline")
+            cursor = hi
+        if cursor != end:
+            raise ValueError("incomplete board outline")
+
+
 def extract(path, config):
     import pcbnew as k
     board=k.LoadBoard(str(path))
     if board is None: raise ValueError('KiCad could not load board')
+    return extract_board(board, config)
+
+
+def extract_board(board, config):
+    """Accept in-memory placement trials without serializing or editing the input."""
+    import pcbnew as k
     copper=[board.GetLayerName(l) for l in board.GetEnabledLayers().Seq() if k.IsCopperLayer(l)]
     # Board shape supported only as one exact axis-aligned rectangle.
     edges=[s for s in board.GetDrawings() if s.GetLayer()==k.Edge_Cuts]
@@ -216,15 +245,10 @@ def extract(path, config):
     if len(edges)==1 and edges[0].GetShape()==k.SHAPE_T_RECT:
         a,b=xy(edges[0].GetStart()),xy(edges[0].GetEnd())
         points={a,b}
-    elif len(edges)==4 and all(s.GetShape()==k.SHAPE_T_SEGMENT for s in edges):
+    elif len(edges)>=4 and all(s.GetShape()==k.SHAPE_T_SEGMENT for s in edges):
         lines=[(xy(s.GetStart()),xy(s.GetEnd())) for s in edges]
         points={p for pair in lines for p in pair}
-        xs={p[0] for p in points};ys={p[1] for p in points}
-        if len(xs)!=2 or len(ys)!=2 or points!=set(itertools.product(xs,ys)):
-            raise ValueError('unsupported board outline')
-        expected={frozenset([a,b]) for a,b in itertools.combinations(points,2) if a[0]==b[0] or a[1]==b[1]}
-        if {frozenset(line) for line in lines}!=expected:
-            raise ValueError('outline is not a closed rectangle')
+        validate_rectangle(lines)
     else: raise ValueError('only one rectangular board without cutouts supported')
     extent=Rect(min(p[0] for p in points),min(p[1] for p in points),max(p[0] for p in points),max(p[1] for p in points))
     if extent.x1>=extent.x2 or extent.y1>=extent.y2: raise ValueError('invalid board outline')
@@ -239,10 +263,11 @@ def extract(path, config):
             if d.IsOnCopperLayer(): obstacles.append(Obstacle(bounds(d),layers(d)))
         for pad in fp.Pads():
             net=pad.GetNetname();ls=layers(pad)
+            gap=next((mm(r["clearance_mm"]) for r in config["nets"] if r["name"]==net),0)
             # NPTH, mechanical holes, and unspecified-layer pads reserve all layers.
             if pad.GetAttribute()==k.PAD_ATTRIB_NPTH or not ls:
                 obstacles.append(Obstacle(bounds(pad),frozenset(copper)));continue
-            obstacles.append(Obstacle(bounds(pad),ls,net,True))
+            obstacles.append(Obstacle(bounds(pad),ls,net,True,gap))
             if net:
                 tls=ls if pad.GetAttribute()==k.PAD_ATTRIB_PTH else frozenset([board.GetLayerName(pad.GetLayer())])
                 terminals.setdefault(net,[]).append(Terminal(fp.GetReference()+'.'+pad.GetNumber(),xy(pad.GetPosition()),tls))

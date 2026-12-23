@@ -12,7 +12,7 @@ Identify the requested outcome first. Read only the relevant guides. For existin
 | New design | [Plan](references/plan.md) → [Parts](references/parts.md) · [Circuit patterns](references/circuit-patterns.md) | Power tree, pin map, dimensioned floorplan and native project |
 | Initial idea, circuit plan or part choice | [Circuit planning](references/parts.md) | Guide from intended use to a block diagram, power, interfaces, parts and costs within scope |
 | Circuit or wiring change | [Schematic](references/schematic.md) | Editable sheets, visual review, netlist delta and ERC |
-| Placement, rerouting or fewer vias | [Placement](references/layout.md) → [Routing](references/routing.md) · [Ordinary-net planner](references/routing-planner.md) | Candidate copy, matched comparisons and unresolved nets |
+| Placement, rerouting or fewer vias | [Placement](references/layout.md) → [Routing](references/routing.md) · [Ordinary-net planner](references/routing-planner.md) | Pin map, channel budgets, joint poses and matched trials |
 | Power, high speed, RF or unusual fabrication | Read the [domain rules](references/rules.md) → [critical path design methods](references/critical-paths.md) for applicable circuits | Critical paths, budgets, sources and gaps |
 | Review or troubleshooting | [Checks](references/check.md) → [Cases](references/fixes.md) · [Visual acceptance](references/visual-acceptance.md) | Risks in priority order, evidence, reproduction and retest |
 | Fabrication, assembly or bring-up | [Release](references/release.md) | Consistent files, manufacturing status and test plan |

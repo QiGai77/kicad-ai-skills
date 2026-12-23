@@ -14,7 +14,7 @@ description: 用中文设计或审查 PCB。用户只说想做什么、询问电
 | 从零设计 | [定义需求](references/plan.md) → [选型与封装](references/parts.md) · [典型电路](references/circuit-patterns.md) | 电源树、引脚表、带尺寸的分区草图，随后进入原生工程 |
 | 只有想法、需要方案或选型 | [设计电路方案](references/parts.md) | 从用途开始引导，按范围给出电路框图、供电、接口、主备器件和成本 |
 | 画图或修接线 | [原理图](references/schematic.md) | 可编辑图纸、逐页检查、网表变化与 ERC |
-| 布局、减孔、整理走线 | [布局](references/layout.md) → [布线](references/routing.md) · [普通网规划](references/routing-planner.md) | 候选副本、同范围前后对比、未解决网络 |
+| 布局、减孔、整理走线 | [布局](references/layout.md) → [布线](references/routing.md) · [普通网规划](references/routing-planner.md) | 逐针核对、通道预算、局部联合摆位与同范围试布 |
 | 电源、高速、射频或特殊工艺 | 先查[专项规则](references/rules.md) → [关键路径设计方法](references/critical-paths.md)，按电路选择适用章节 | 关键路径、预算、依据与证据缺口 |
 | 只检查或排错 | [复核](references/check.md) → [排错实例](references/fixes.md) · [视觉验收](references/visual-acceptance.md) | 按影响排序的问题、定位证据、复现与复测方法 |
 | 投板、装配或上电 | [交付与验证](references/release.md) | 版本一致的文件清单、制造与测试状态 |

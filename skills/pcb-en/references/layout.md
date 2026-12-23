@@ -2,6 +2,24 @@
 
 Reserve space for critical loops, routing and assembly access. Start with [project constraints](plan.md) and the relevant [domain rules](rules.md).
 
+## Derive placement from the interfaces
+
+Start with a reviewable floorplan showing datum, sides, fixed items, critical coordinates, escape directions, reserved shapes and the consequences of unknown dimensions. Iterate on copies.
+
+1. **Freeze pin meaning and functions.** From the mating view verify pin 1, row order, mirroring, direction, power domains, polarity and protection. Map each requirement through symbol pin and physical pad to the intended net. Account for reset, boot, clocks, supply, bypass and protection parts. Reserve space for unresolved interfaces. Connectivity alone misses consistent pin swaps.
+2. **Allocate the hardest corridors first.** Anchor fixed items. Sketch bundles from actual pad exits to destinations. Separate common ground from ordinary ratsnest analysis and restore its local return role. Prioritize single-exit groups, expensive transitions and narrow gaps. Measure each bottleneck after excluding pads, annuli, antipads and keepouts. A straight single-layer bundle needs at least the sum of widths, adjacent gaps and both edge margins. Budget bends, transitions and stitching separately.
+3. **Move local loops together.** Group converters with input capacitors, drivers with bootstrap parts and transceivers with protection arrays. Vary neighboring positions together while holding the perimeter fixed. Try translation along the channel, rotation or exchange of functional blocks within mechanical and pin constraints. Preserve the approved pinout and mounting side.
+4. **Probe the likely failure first.** Draw actual copper across the narrowest neck, then escape both ends of critical bundles with returns. Change one causal group per iteration. Retain baseline, scope, budget, failure location and residual risks. If improvements stall, expand to adjacent blocks, then identify any necessary mechanical or process change.
+
+| Symptom | Placement response | Remeasure |
+| --- | --- | --- |
+| USB, HDMI or Ethernet pairs separate immediately | Align connector, protection and transceiver pad order. Reserve paired transitions and nearby reference stitching | Uncoupled runs at both ends, worst mismatch, layer sequence, via pairs, stubs and reference voids |
+| Short component distance but long converter or gate path | Face supply and return pads toward matching pins. Give bootstrap, driver return and switch copper separate exits | Narrowest neck, outbound and return segments, transitions, sense tap and noise isolation |
+| Wide feed but constricted return | Move neighbors out of the return. Expand copper and via-array space at both ends of connectors and shunts | Check both directions and justify parallel sharing. Missing copper, plating or thermal conditions leave capacity unverified |
+| Crossings or router timeout | Check grid, rules and budget, then rotate the controller or move a blocker and retry bundles | Same net list, hotspots, signal vias, detour and failure cause. Exhausting a budget does not prove infeasibility |
+
+With the repository use `tools/placement_search.py` on unrouted groups. Standalone installations can compare copies in KiCad. Derive limits for pad spans, minimum noise separation, loop perimeter and paired direct-distance difference from the project. Keep every hard limit independent. Follow [critical paths](critical-paths.md) on actual copper and references after screening. Exclude power, paired and RF networks from ordinary planning.
+
 ## Usable area
 
 1. Set the outline, cutouts, holes, keepouts, connector overhang and height limits from mechanical drawings. Verify closed contours without duplicates, intersections or gaps. Check bottom orientation with an asymmetric feature.

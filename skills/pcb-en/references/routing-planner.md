@@ -30,7 +30,7 @@ Use the KiCad 10 Python interpreter (it must `import pcbnew`; on Linux this is u
 /usr/bin/python3 -m unittest discover -s tests -p test_routing_plan.py -v
 ```
 
-Each candidate's `paths` are ordered polylines of [x,y,layer name] in mm. Adjacent points sharing XY but on different layers denote a proposed through via. Multi-pad nets use a growing tree rather than independent pairwise routes. Compare the input, reverse and high-terminal-count-first orders (enumerate permutations for at most three nets). Rank by successfully planned net count, then via count, then length. Each successful net reserves paths plus its own clearance to obstruct subsequent nets. This is bounded ordering comparison, **not global rip-up/reroute**. At most 12 terminals per net, 8 explicitly selected nets, 100000 states per order and 250000 grid locations. A budget failure, off-grid terminal or absent path produces no partial path for that net.
+Each candidate's `paths` are ordered polylines of [x,y,layer name] in mm. Adjacent points sharing XY but on different layers denote a proposed through via. Multi-pad nets use a growing tree rather than independent pairwise routes. Compare the input, reverse and high-terminal-count-first orders (enumerate permutations for at most three nets). Rank by successfully planned net count, then via count, then length. Reserve one gap using the larger declared clearance of both planned nets. Touching expanded boundaries are conservatively blocked. This is bounded ordering comparison, **not global rip-up/reroute**. At most 12 terminals per net, 8 explicitly selected nets, 100000 states per order and 250000 grid locations. A budget failure, off-grid terminal or absent path produces no partial path for that net.
 
 ## Acceptance boundary
 

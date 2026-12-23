@@ -1,0 +1,11 @@
+{
+  "source": "ANAVI sandbox, illustrative search bounds only",
+  "moves": {
+    "C3": [[0,-1,0],[0,-2,0],[0,-1,180]],
+    "C4": [[0,-1,0],[0,-2,0],[0,-1,180]]
+  },
+  "checks": [
+    {"kind":"loop","pads":["U1.20","C4.1","C4.2","U1.18"],"limit_mm":30},
+    {"kind":"span","pads":["U1.20","C3.1"],"limit_mm":15}
+  ]
+}
