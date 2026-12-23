@@ -28,4 +28,4 @@ The PCB report measures visible native text by side, size, approximate same-side
 
 1. Retain original exported PDFs, real front/back PCB silk and copper images, and useful 100% crops and actual CAD-derived assembly views. Never present a concept render as a production artifact.
 2. Identify each candidate by page or layer/ref/net/coordinates, then classify as corrected, justified exception, unresolved/blocking, or not covered. Rerun netlist parity, ERC, DRC and relevant functional constraints after edits. Do not change connectivity or sacrifice the return path only for appearance.
-3. Request independent review of uncertain cases. Missing images, unextractable text or absent 3D models are incomplete evidence; candidate counts do not map directly to a 95-point rating and never authorize manufacturing release.
+3. Request independent review of uncertain cases. Missing images, unextractable text or absent 3D models are incomplete evidence; candidate counts never authorize manufacturing release.

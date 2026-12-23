@@ -54,3 +54,34 @@ The native planner test also materializes a route in a **synthetic two-pad test 
 Added an explicit constraint ledger and stage-level measurements to both language editions. The simple-pair reader exercises only native straight-track endpoint geometry: matched chains, deliberate skew, mismatched layers despite equal length, matched and unmatched transitions, excessive offset, unsupported branching, missing source and unchanged inputs. All 9 new tests passed. The complete suite ran 38 tests with KiCad 10.0.8, native pcbnew, PyMuPDF and both installed project templates enabled: 38 passed, zero skipped. This verifies the tool and guide regression, not independent design quality on unseen boards.
 
 No benchmark solutions or task-specific dimensions are embedded in the skill. Actual electrical, thermal and manufacturing criteria still require project-specific sources and evidence.
+
+## Joint placement regression
+
+Use [ANAVI TB6612](https://github.com/AnaviTechnology/anavi-tb6612/tree/3e12c15ee733341233bc517981a958e2762468d9) at that revision. Set KICAD_ANAVI_BOARD to the absolute path of anavi-tb6612.kicad_pcb. With KiCad Python and sexpdata installed run:
+
+```bash
+python -m unittest discover -s tests -p test_placement_search.py -v
+```
+
+The test checks the pinned hash, drops top-level segments, vias, arcs and zones **only in a temporary fixture**, then compares 16 combinations using [motor-placement.json](motor-placement.json). On KiCad 10.0.8 candidate 10 shifts C3 and C4 by (0, −2) mm. The U1.20 → C4.1 → C4.2 → U1.18 → U1.20 center perimeter changes from 22.511448 to 18.636478 mm. U1.20 to C3.1 changes from 6.613540 to 4.646386 mm. The original input bytes were unchanged. These illustrative bounds test search behavior only. No power routing, board improvement, thermal result or electrical compliance is inferred.
+
+A separate native two-part synthetic fixture compares the same ordinary signal at four poses. Planned lengths were 6, 4, 4 and 2 mm. A shorter off-grid pose was rejected. Two 0.20 mm parallel lines 0.50 mm apart on center route in either order with 0.20 mm clearance. Raising one clearance to 0.35 mm blocks coexistence in both orders.
+
+## Routing comparison and six-layer fixtures
+
+Compare the previous planner with the current implementation on the same 20 deterministic single-layer grids. Run from repository root in a POSIX shell with the prior commit available. Both versions use the same four two-terminal nets per grid, two obstacles, pad boxes, grid and 1000 states per initial order. Retries share that budget.
+
+```bash
+tmp=$(mktemp -d)
+git show 499a65654ef3433595b6fdb5cdb026a782ede35e:tools/routing_plan.py > "$tmp/baseline_router.py"
+PYTHONPATH="$tmp" python tests/test_routing_comparison.py baseline_router
+/usr/bin/python3 -m unittest discover -s tests -p test_escape_plan.py -v
+```
+
+The previous planner and new planner with retries disabled each completed 10/20 grids and 69/80 nets. With retries, 14/20 grids and 73/80 nets completed. Seeds 6, 7, 8 and 12 gained one net each. Six cases remain incomplete. These are synthetic, abstract grid tests and do not establish production board success rates.
+
+KiCad 10.0.8 tests generate temporary six-layer boards without filled reference planes. See [native fixtures](test_escape_plan.py). Set KICAD_BGA_LIB to Package_BGA.pretty if needed. The pair detours around foreign copper on F.Cu, both paths connected, zero native DRC errors. A projected full-width reference cut blocks the candidate. The 1 mm pitch BGA-100 fixture selects twelve inner signals using 0.20 mm traces, 0.60 mm vias and 0.30 mm drills. The twelve dogbones and B.Cu escapes have zero native DRC errors in the violations list and **twelve outstanding connections**. An oversized 0.80 mm via fails the same geometry screen. No full BGA route, impedance, timing, fabrication or electrical sign-off is implied.
+
+## Multilayer validation
+
+See the [pinned project results, limitations and native fixture replay](highspeed/README.md) for both real-board audits, the paired transitions and full-array breakout tests.

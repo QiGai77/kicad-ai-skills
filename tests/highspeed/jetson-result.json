@@ -1,0 +1,1486 @@
+{
+  "config_sha256": "c25653a4703a809e1f05fb5b7edeeddba60b95250a6d7121471a6e7cae1ff413",
+  "drc": {
+    "schematic_parity": {
+      "warning": 202
+    },
+    "unconnected_items": {
+      "error": 1
+    },
+    "violations": {
+      "error": 61,
+      "warning": 424
+    }
+  },
+  "erc": {
+    "erc": {
+      "warning": 1861
+    }
+  },
+  "functions": {
+    "jetson": {
+      "findings": [],
+      "pins": 16,
+      "source": "pinned Jetson schematic regression, lane 0 and clock"
+    }
+  },
+  "input_hashes": {
+    "csi.kicad_sch": "a59429099e76cb2a2d9f6d1f59c0444bdc6ce1e98d4b198a4f2ce0bc224b3020",
+    "display.kicad_sch": "e39344869b8cd63721e2e905c8e626fda19b050039a35cb864aeb02ae899d574",
+    "id-serial.kicad_sch": "3cf3bc5e1be46cef64406e7e584b91434c0c7ec63d65963ac4682cc5c83a4fc5",
+    "interfaces.kicad_sch": "2ffe89023755c82ae70cb770cdb65b78792c86214b9f6e19adecc6759b07b392",
+    "jetson-nano-baseboard.kicad_pcb": "8fc7b361091f1ab5b2026f65fc0c0ea42e16caa705cd52e63c3c48e6ba887252",
+    "jetson-nano-baseboard.kicad_pro": "df9d8ef7e70df558e713226b39ef62d1e715ec580c19004db1b45285edd8d7af",
+    "jetson-nano-baseboard.kicad_sch": "1bd02d35d7efb0923c0ba81c316f3fc00da681c35631c77b23ba59f8b5ced1e6",
+    "som.kicad_sch": "31e4900e22f7380e123b795963484e0bd9a25b6a76d7b1f6f1c6b124580dc7bb",
+    "supply.kicad_sch": "39c1d49840b96ab5b4223bea87df96caeb9c48f2440a5db1df5bd97135f547e8",
+    "usb-debug.kicad_sch": "4fdacbda183be4cbfcab911298a59ba1d4eabc9fdd029e961304c0f8301da668"
+  },
+  "kicad": "10.0.8",
+  "mapped_symbol_pins": 1473,
+  "packages": {},
+  "pin_mismatches": [
+    {
+      "pcb": [
+        "unconnected-(D8-Pad5)_1"
+      ],
+      "pin": "D8.5",
+      "sch": [
+        "unconnected-(D8-Pad5)"
+      ]
+    }
+  ],
+  "references": {
+    "B.Cu": [
+      "In6_GND.Cu",
+      "GND"
+    ],
+    "F.Cu": [
+      "In1_5V0_SYS_VIN.Cu",
+      "5V0_SYS"
+    ],
+    "In3_SIGNAL.Cu": [
+      "In4_GND.Cu",
+      "GND"
+    ],
+    "In5_3V3_SYS_SIGNAL.Cu": [
+      "In4_GND.Cu",
+      "GND"
+    ]
+  },
+  "release_allowed": false,
+  "return_limits": [
+    "saved filled zones only, refill working copy first",
+    "arcs approximated with <=1 micron sagitta",
+    "centerline gaps include antipads, pads and track copper not counted",
+    "component proximity cannot prove HF continuity, impedance or current distribution"
+  ],
+  "signals": {
+    "PCIE0_CLK_N": {
+      "issues": [],
+      "layers": {
+        "B.Cu": {
+          "center_mm": 1.626115,
+          "longest_piece": {
+            "end": [
+              162.81304238107705,
+              95.26853
+            ],
+            "mm": 0.230252,
+            "start": [
+              162.58279,
+              95.26853
+            ]
+          },
+          "uncovered_mm": 0.407029
+        },
+        "F.Cu": {
+          "center_mm": 1.764243,
+          "longest_piece": {
+            "end": [
+              120.33949,
+              87.5636
+            ],
+            "mm": 0.226274,
+            "start": [
+              120.17949,
+              87.4036
+            ]
+          },
+          "uncovered_mm": 0.407489
+        },
+        "In3_SIGNAL.Cu": {
+          "center_mm": 62.596717,
+          "longest_piece": {
+            "end": [
+              120.18199,
+              87.4061
+            ],
+            "mm": 0.222739,
+            "start": [
+              120.33949,
+              87.5636
+            ]
+          },
+          "uncovered_mm": 0.815795
+        }
+      },
+      "transitions": [
+        {
+          "distance_mm": 0.6384891616934617,
+          "signal_layers": [
+            "B.Cu",
+            "In3_SIGNAL.Cu"
+          ],
+          "status": "stitch_candidate",
+          "stitch_mm": [
+            162.90939,
+            95.84489
+          ],
+          "xy_mm": [
+            162.45779,
+            95.39353
+          ]
+        },
+        {
+          "reason": "different reference nets, check transfer capacitor",
+          "signal_layers": [
+            "F.Cu",
+            "In3_SIGNAL.Cu"
+          ],
+          "status": "unverified",
+          "xy_mm": [
+            120.33949,
+            87.5636
+          ]
+        }
+      ]
+    },
+    "PCIE0_CLK_P": {
+      "issues": [],
+      "layers": {
+        "B.Cu": {
+          "center_mm": 1.626118,
+          "longest_piece": {
+            "end": [
+              162.81304238107705,
+              94.89353
+            ],
+            "mm": 0.230262,
+            "start": [
+              162.58278,
+              94.89353
+            ]
+          },
+          "uncovered_mm": 0.407032
+        },
+        "F.Cu": {
+          "center_mm": 1.76425,
+          "longest_piece": {
+            "end": [
+              119.87449,
+              87.4036
+            ],
+            "mm": 0.226274,
+            "start": [
+              119.71449,
+              87.5636
+            ]
+          },
+          "uncovered_mm": 0.407488
+        },
+        "In3_SIGNAL.Cu": {
+          "center_mm": 62.639503,
+          "longest_piece": {
+            "end": [
+              162.45779,
+              94.76853
+            ],
+            "mm": 0.222739,
+            "start": [
+              162.30029,
+              94.92603
+            ]
+          },
+          "uncovered_mm": 0.815792
+        }
+      },
+      "transitions": [
+        {
+          "distance_mm": 0.6425898213479615,
+          "signal_layers": [
+            "B.Cu",
+            "In3_SIGNAL.Cu"
+          ],
+          "status": "stitch_candidate",
+          "stitch_mm": [
+            162.9158,
+            94.31781
+          ],
+          "xy_mm": [
+            162.45779,
+            94.76853
+          ]
+        },
+        {
+          "reason": "different reference nets, check transfer capacitor",
+          "signal_layers": [
+            "F.Cu",
+            "In3_SIGNAL.Cu"
+          ],
+          "status": "unverified",
+          "xy_mm": [
+            119.71449,
+            87.5636
+          ]
+        }
+      ]
+    },
+    "PCIE0_RX0_N": {
+      "issues": [],
+      "layers": {
+        "B.Cu": {
+          "center_mm": 1.626108,
+          "longest_piece": {
+            "end": [
+              162.81304238107705,
+              98.26853
+            ],
+            "mm": 0.230252,
+            "start": [
+              162.58279,
+              98.26853
+            ]
+          },
+          "uncovered_mm": 0.407029
+        },
+        "F.Cu": {
+          "center_mm": 1.740325,
+          "longest_piece": {
+            "end": [
+              129.52698,
+              77.70601
+            ],
+            "mm": 1.01259,
+            "start": [
+              129.52698,
+              78.7186
+            ]
+          },
+          "uncovered_mm": 1.740325
+        },
+        "In5_3V3_SYS_SIGNAL.Cu": {
+          "center_mm": 62.63365,
+          "longest_piece": {
+            "end": [
+              162.45779,
+              98.39353
+            ],
+            "mm": 0.215668,
+            "start": [
+              162.61029,
+              98.24103
+            ]
+          },
+          "uncovered_mm": 0.817423
+        }
+      },
+      "transitions": [
+        {
+          "reason": "different reference nets, check transfer capacitor",
+          "signal_layers": [
+            "F.Cu",
+            "In5_3V3_SYS_SIGNAL.Cu"
+          ],
+          "status": "unverified",
+          "xy_mm": [
+            129.58948,
+            79.36867
+          ]
+        },
+        {
+          "distance_mm": 0.6419678703019353,
+          "signal_layers": [
+            "B.Cu",
+            "In5_3V3_SYS_SIGNAL.Cu"
+          ],
+          "status": "stitch_candidate",
+          "stitch_mm": [
+            162.90963,
+            98.84956
+          ],
+          "xy_mm": [
+            162.45779,
+            98.39353
+          ]
+        }
+      ]
+    },
+    "PCIE0_RX0_P": {
+      "issues": [],
+      "layers": {
+        "B.Cu": {
+          "center_mm": 1.626104,
+          "longest_piece": {
+            "end": [
+              162.813045060574,
+              97.89352
+            ],
+            "mm": 0.230265,
+            "start": [
+              162.58278,
+              97.89352
+            ]
+          },
+          "uncovered_mm": 0.407028
+        },
+        "F.Cu": {
+          "center_mm": 1.740325,
+          "longest_piece": {
+            "end": [
+              129.02698,
+              77.70601
+            ],
+            "mm": 1.01259,
+            "start": [
+              129.02698,
+              78.7186
+            ]
+          },
+          "uncovered_mm": 1.740325
+        },
+        "In5_3V3_SYS_SIGNAL.Cu": {
+          "center_mm": 62.633666,
+          "longest_piece": {
+            "end": [
+              162.61029,
+              97.92103
+            ],
+            "mm": 0.215668,
+            "start": [
+              162.45779,
+              97.76853
+            ]
+          },
+          "uncovered_mm": 0.817423
+        }
+      },
+      "transitions": [
+        {
+          "reason": "different reference nets, check transfer capacitor",
+          "signal_layers": [
+            "F.Cu",
+            "In5_3V3_SYS_SIGNAL.Cu"
+          ],
+          "status": "unverified",
+          "xy_mm": [
+            128.96448,
+            79.36867
+          ]
+        },
+        {
+          "distance_mm": 0.6425898213479615,
+          "signal_layers": [
+            "B.Cu",
+            "In5_3V3_SYS_SIGNAL.Cu"
+          ],
+          "status": "stitch_candidate",
+          "stitch_mm": [
+            162.9158,
+            97.31781
+          ],
+          "xy_mm": [
+            162.45779,
+            97.76853
+          ]
+        }
+      ]
+    },
+    "PCIE0_RX1_N": {
+      "issues": [],
+      "layers": {
+        "B.Cu": {
+          "center_mm": 1.626122,
+          "longest_piece": {
+            "end": [
+              162.81303970158007,
+              101.26852
+            ],
+            "mm": 0.23025,
+            "start": [
+              162.58279,
+              101.26852
+            ]
+          },
+          "uncovered_mm": 0.407033
+        },
+        "F.Cu": {
+          "center_mm": 1.740325,
+          "longest_piece": {
+            "end": [
+              128.02698,
+              77.70601
+            ],
+            "mm": 1.01259,
+            "start": [
+              128.02698,
+              78.7186
+            ]
+          },
+          "uncovered_mm": 1.740325
+        },
+        "In5_3V3_SYS_SIGNAL.Cu": {
+          "center_mm": 62.634474,
+          "longest_piece": {
+            "end": [
+              127.93698,
+              79.52117
+            ],
+            "mm": 0.215668,
+            "start": [
+              128.08948,
+              79.36867
+            ]
+          },
+          "uncovered_mm": 0.817423
+        }
+      },
+      "transitions": [
+        {
+          "distance_mm": 0.6788612468686097,
+          "signal_layers": [
+            "B.Cu",
+            "In5_3V3_SYS_SIGNAL.Cu"
+          ],
+          "status": "stitch_candidate",
+          "stitch_mm": [
+            162.96068,
+            101.84955
+          ],
+          "xy_mm": [
+            162.45779,
+            101.39353
+          ]
+        },
+        {
+          "reason": "different reference nets, check transfer capacitor",
+          "signal_layers": [
+            "F.Cu",
+            "In5_3V3_SYS_SIGNAL.Cu"
+          ],
+          "status": "unverified",
+          "xy_mm": [
+            128.08948,
+            79.36867
+          ]
+        }
+      ]
+    },
+    "PCIE0_RX1_P": {
+      "issues": [],
+      "layers": {
+        "B.Cu": {
+          "center_mm": 1.626111,
+          "longest_piece": {
+            "end": [
+              162.813045060574,
+              100.89352
+            ],
+            "mm": 0.230265,
+            "start": [
+              162.58278,
+              100.89352
+            ]
+          },
+          "uncovered_mm": 0.407028
+        },
+        "F.Cu": {
+          "center_mm": 1.740325,
+          "longest_piece": {
+            "end": [
+              127.52698,
+              77.70601
+            ],
+            "mm": 1.01259,
+            "start": [
+              127.52698,
+              78.7186
+            ]
+          },
+          "uncovered_mm": 1.740325
+        },
+        "In5_3V3_SYS_SIGNAL.Cu": {
+          "center_mm": 62.634501,
+          "longest_piece": {
+            "end": [
+              127.61698,
+              79.52117
+            ],
+            "mm": 0.215668,
+            "start": [
+              127.46448,
+              79.36867
+            ]
+          },
+          "uncovered_mm": 0.817422
+        }
+      },
+      "transitions": [
+        {
+          "distance_mm": 0.6755260422071088,
+          "signal_layers": [
+            "B.Cu",
+            "In5_3V3_SYS_SIGNAL.Cu"
+          ],
+          "status": "stitch_candidate",
+          "stitch_mm": [
+            162.96068,
+            100.31749
+          ],
+          "xy_mm": [
+            162.45779,
+            100.76853
+          ]
+        },
+        {
+          "reason": "different reference nets, check transfer capacitor",
+          "signal_layers": [
+            "F.Cu",
+            "In5_3V3_SYS_SIGNAL.Cu"
+          ],
+          "status": "unverified",
+          "xy_mm": [
+            127.46448,
+            79.36867
+          ]
+        }
+      ]
+    },
+    "PCIE0_RX2_N": {
+      "issues": [],
+      "layers": {
+        "B.Cu": {
+          "center_mm": 1.626115,
+          "longest_piece": {
+            "end": [
+              162.81304238107705,
+              104.26853
+            ],
+            "mm": 0.230252,
+            "start": [
+              162.58279,
+              104.26853
+            ]
+          },
+          "uncovered_mm": 0.407029
+        },
+        "F.Cu": {
+          "center_mm": 1.740325,
+          "longest_piece": {
+            "end": [
+              123.027,
+              77.70601
+            ],
+            "mm": 1.01259,
+            "start": [
+              123.027,
+              78.7186
+            ]
+          },
+          "uncovered_mm": 1.740325
+        },
+        "In5_3V3_SYS_SIGNAL.Cu": {
+          "center_mm": 62.633612,
+          "longest_piece": {
+            "end": [
+              162.61029,
+              104.24103
+            ],
+            "mm": 0.215668,
+            "start": [
+              162.45779,
+              104.39353
+            ]
+          },
+          "uncovered_mm": 0.817423
+        }
+      },
+      "transitions": [
+        {
+          "distance_mm": 0.6430043066729924,
+          "signal_layers": [
+            "B.Cu",
+            "In5_3V3_SYS_SIGNAL.Cu"
+          ],
+          "status": "stitch_candidate",
+          "stitch_mm": [
+            162.92901,
+            104.83103
+          ],
+          "xy_mm": [
+            162.45779,
+            104.39353
+          ]
+        },
+        {
+          "reason": "different reference nets, check transfer capacitor",
+          "signal_layers": [
+            "F.Cu",
+            "In5_3V3_SYS_SIGNAL.Cu"
+          ],
+          "status": "unverified",
+          "xy_mm": [
+            123.0895,
+            79.36867
+          ]
+        }
+      ]
+    },
+    "PCIE0_RX2_P": {
+      "issues": [],
+      "layers": {
+        "B.Cu": {
+          "center_mm": 1.626118,
+          "longest_piece": {
+            "end": [
+              162.81304238107705,
+              103.89353
+            ],
+            "mm": 0.230262,
+            "start": [
+              162.58278,
+              103.89353
+            ]
+          },
+          "uncovered_mm": 0.407032
+        },
+        "F.Cu": {
+          "center_mm": 1.740325,
+          "longest_piece": {
+            "end": [
+              122.527,
+              77.70601
+            ],
+            "mm": 1.01259,
+            "start": [
+              122.527,
+              78.7186
+            ]
+          },
+          "uncovered_mm": 1.740325
+        },
+        "In5_3V3_SYS_SIGNAL.Cu": {
+          "center_mm": 62.633626,
+          "longest_piece": {
+            "end": [
+              162.61029,
+              103.92103
+            ],
+            "mm": 0.215668,
+            "start": [
+              162.45779,
+              103.76853
+            ]
+          },
+          "uncovered_mm": 0.817423
+        }
+      },
+      "transitions": [
+        {
+          "distance_mm": 0.6425898213479615,
+          "signal_layers": [
+            "B.Cu",
+            "In5_3V3_SYS_SIGNAL.Cu"
+          ],
+          "status": "stitch_candidate",
+          "stitch_mm": [
+            162.9158,
+            103.31781
+          ],
+          "xy_mm": [
+            162.45779,
+            103.76853
+          ]
+        },
+        {
+          "reason": "different reference nets, check transfer capacitor",
+          "signal_layers": [
+            "F.Cu",
+            "In5_3V3_SYS_SIGNAL.Cu"
+          ],
+          "status": "unverified",
+          "xy_mm": [
+            122.4645,
+            79.36867
+          ]
+        }
+      ]
+    },
+    "PCIE0_RX3_N": {
+      "issues": [],
+      "layers": {
+        "B.Cu": {
+          "center_mm": 1.626108,
+          "longest_piece": {
+            "end": [
+              162.81304238107705,
+              107.26853
+            ],
+            "mm": 0.230252,
+            "start": [
+              162.58279,
+              107.26853
+            ]
+          },
+          "uncovered_mm": 0.407029
+        },
+        "F.Cu": {
+          "center_mm": 1.740325,
+          "longest_piece": {
+            "end": [
+              121.527,
+              77.70601
+            ],
+            "mm": 1.01259,
+            "start": [
+              121.527,
+              78.7186
+            ]
+          },
+          "uncovered_mm": 1.740325
+        },
+        "In5_3V3_SYS_SIGNAL.Cu": {
+          "center_mm": 62.685582,
+          "longest_piece": {
+            "end": [
+              162.45779,
+              107.39353
+            ],
+            "mm": 0.215668,
+            "start": [
+              162.61029,
+              107.24103
+            ]
+          },
+          "uncovered_mm": 0.817423
+        }
+      },
+      "transitions": [
+        {
+          "reason": "different reference nets, check transfer capacitor",
+          "signal_layers": [
+            "F.Cu",
+            "In5_3V3_SYS_SIGNAL.Cu"
+          ],
+          "status": "unverified",
+          "xy_mm": [
+            121.5895,
+            79.36867
+          ]
+        },
+        {
+          "signal_layers": [
+            "B.Cu",
+            "In5_3V3_SYS_SIGNAL.Cu"
+          ],
+          "status": "no_local_stitch",
+          "xy_mm": [
+            162.45779,
+            107.39353
+          ]
+        }
+      ]
+    },
+    "PCIE0_RX3_P": {
+      "issues": [],
+      "layers": {
+        "B.Cu": {
+          "center_mm": 1.626104,
+          "longest_piece": {
+            "end": [
+              162.813045060574,
+              106.89352
+            ],
+            "mm": 0.230265,
+            "start": [
+              162.58278,
+              106.89352
+            ]
+          },
+          "uncovered_mm": 0.407028
+        },
+        "F.Cu": {
+          "center_mm": 1.740325,
+          "longest_piece": {
+            "end": [
+              121.027,
+              77.70601
+            ],
+            "mm": 1.01259,
+            "start": [
+              121.027,
+              78.7186
+            ]
+          },
+          "uncovered_mm": 1.740325
+        },
+        "In5_3V3_SYS_SIGNAL.Cu": {
+          "center_mm": 62.684471,
+          "longest_piece": {
+            "end": [
+              121.117,
+              79.52117
+            ],
+            "mm": 0.215668,
+            "start": [
+              120.9645,
+              79.36867
+            ]
+          },
+          "uncovered_mm": 0.817423
+        }
+      },
+      "transitions": [
+        {
+          "reason": "different reference nets, check transfer capacitor",
+          "signal_layers": [
+            "F.Cu",
+            "In5_3V3_SYS_SIGNAL.Cu"
+          ],
+          "status": "unverified",
+          "xy_mm": [
+            120.9645,
+            79.36867
+          ]
+        },
+        {
+          "distance_mm": 1.9939795732153365,
+          "signal_layers": [
+            "B.Cu",
+            "In5_3V3_SYS_SIGNAL.Cu"
+          ],
+          "status": "stitch_candidate",
+          "stitch_mm": [
+            162.92901,
+            104.83103
+          ],
+          "xy_mm": [
+            162.45779,
+            106.76853
+          ]
+        }
+      ]
+    },
+    "PCIE0_TX0_N": {
+      "issues": [],
+      "layers": {
+        "B.Cu": {
+          "center_mm": 0.835155,
+          "longest_piece": {
+            "end": [
+              167.8204,
+              96.8958
+            ],
+            "mm": 0.24006,
+            "start": [
+              167.58034,
+              96.8958
+            ]
+          },
+          "uncovered_mm": 0.405894
+        },
+        "F.Cu": {
+          "center_mm": 1.817201,
+          "longest_piece": {
+            "end": [
+              128.71449,
+              87.2903038243911
+            ],
+            "mm": 0.230256,
+            "start": [
+              128.71449,
+              87.52056
+            ]
+          },
+          "uncovered_mm": 0.407026
+        },
+        "In3_SIGNAL.Cu": {
+          "center_mm": 62.933627,
+          "longest_piece": {
+            "end": [
+              168.10993904237935,
+              96.64240508329488
+            ],
+            "mm": 0.35835,
+            "start": [
+              167.85655,
+              96.8958
+            ]
+          },
+          "uncovered_mm": 0.802395
+        }
+      },
+      "transitions": [
+        {
+          "reason": "different reference nets, check transfer capacitor",
+          "signal_layers": [
+            "F.Cu",
+            "In3_SIGNAL.Cu"
+          ],
+          "status": "unverified",
+          "xy_mm": [
+            128.83948,
+            87.64556
+          ]
+        },
+        {
+          "signal_layers": [
+            "B.Cu",
+            "In3_SIGNAL.Cu"
+          ],
+          "status": "no_local_stitch",
+          "xy_mm": [
+            167.8204,
+            96.8958
+          ]
+        }
+      ]
+    },
+    "PCIE0_TX0_P": {
+      "issues": [],
+      "layers": {
+        "B.Cu": {
+          "center_mm": 0.835162,
+          "longest_piece": {
+            "end": [
+              167.8204,
+              96.2708
+            ],
+            "mm": 0.24006,
+            "start": [
+              167.58034,
+              96.2708
+            ]
+          },
+          "uncovered_mm": 0.405899
+        },
+        "F.Cu": {
+          "center_mm": 1.817229,
+          "longest_piece": {
+            "end": [
+              128.33949,
+              87.29031029841994
+            ],
+            "mm": 0.23025,
+            "start": [
+              128.33949,
+              87.52056
+            ]
+          },
+          "uncovered_mm": 0.407033
+        },
+        "In3_SIGNAL.Cu": {
+          "center_mm": 62.939714,
+          "longest_piece": {
+            "end": [
+              167.8204,
+              96.02727
+            ],
+            "mm": 0.24353,
+            "start": [
+              167.8204,
+              96.2708
+            ]
+          },
+          "uncovered_mm": 0.813395
+        }
+      },
+      "transitions": [
+        {
+          "reason": "different reference nets, check transfer capacitor",
+          "signal_layers": [
+            "F.Cu",
+            "In3_SIGNAL.Cu"
+          ],
+          "status": "unverified",
+          "xy_mm": [
+            128.21448,
+            87.64556
+          ]
+        },
+        {
+          "signal_layers": [
+            "B.Cu",
+            "In3_SIGNAL.Cu"
+          ],
+          "status": "no_local_stitch",
+          "xy_mm": [
+            167.8204,
+            96.2708
+          ]
+        }
+      ]
+    },
+    "PCIE0_TX1_N": {
+      "issues": [],
+      "layers": {
+        "B.Cu": {
+          "center_mm": 0.835162,
+          "longest_piece": {
+            "end": [
+              167.8204,
+              99.91531
+            ],
+            "mm": 0.24006,
+            "start": [
+              167.58034,
+              99.91531
+            ]
+          },
+          "uncovered_mm": 0.405898
+        },
+        "F.Cu": {
+          "center_mm": 1.817215,
+          "longest_piece": {
+            "end": [
+              127.21448,
+              87.29030650381144
+            ],
+            "mm": 0.230253,
+            "start": [
+              127.21448,
+              87.52056
+            ]
+          },
+          "uncovered_mm": 0.40703
+        },
+        "In3_SIGNAL.Cu": {
+          "center_mm": 63.50272,
+          "longest_piece": {
+            "end": [
+              127.33948,
+              87.64556
+            ],
+            "mm": 0.222739,
+            "start": [
+              127.18198,
+              87.80306
+            ]
+          },
+          "uncovered_mm": 0.815792
+        }
+      },
+      "transitions": [
+        {
+          "signal_layers": [
+            "B.Cu",
+            "In3_SIGNAL.Cu"
+          ],
+          "status": "no_local_stitch",
+          "xy_mm": [
+            167.8204,
+            99.91531
+          ]
+        },
+        {
+          "reason": "different reference nets, check transfer capacitor",
+          "signal_layers": [
+            "F.Cu",
+            "In3_SIGNAL.Cu"
+          ],
+          "status": "unverified",
+          "xy_mm": [
+            127.33948,
+            87.64556
+          ]
+        }
+      ]
+    },
+    "PCIE0_TX1_P": {
+      "issues": [],
+      "layers": {
+        "B.Cu": {
+          "center_mm": 0.835162,
+          "longest_piece": {
+            "end": [
+              167.8204,
+              99.29031
+            ],
+            "mm": 0.24006,
+            "start": [
+              167.58034,
+              99.29031
+            ]
+          },
+          "uncovered_mm": 0.405899
+        },
+        "F.Cu": {
+          "center_mm": 1.817215,
+          "longest_piece": {
+            "end": [
+              126.83948,
+              87.29030761892297
+            ],
+            "mm": 0.230252,
+            "start": [
+              126.83948,
+              87.52056
+            ]
+          },
+          "uncovered_mm": 0.407029
+        },
+        "In3_SIGNAL.Cu": {
+          "center_mm": 63.502732,
+          "longest_piece": {
+            "end": [
+              126.71448,
+              87.64556
+            ],
+            "mm": 0.222739,
+            "start": [
+              126.87198,
+              87.80306
+            ]
+          },
+          "uncovered_mm": 0.815791
+        }
+      },
+      "transitions": [
+        {
+          "signal_layers": [
+            "B.Cu",
+            "In3_SIGNAL.Cu"
+          ],
+          "status": "no_local_stitch",
+          "xy_mm": [
+            167.8204,
+            99.29031
+          ]
+        },
+        {
+          "reason": "different reference nets, check transfer capacitor",
+          "signal_layers": [
+            "F.Cu",
+            "In3_SIGNAL.Cu"
+          ],
+          "status": "unverified",
+          "xy_mm": [
+            126.71448,
+            87.64556
+          ]
+        }
+      ]
+    },
+    "PCIE0_TX2_N": {
+      "issues": [],
+      "layers": {
+        "B.Cu": {
+          "center_mm": 0.835162,
+          "longest_piece": {
+            "end": [
+              167.8204,
+              102.98158
+            ],
+            "mm": 0.24006,
+            "start": [
+              167.58034,
+              102.98158
+            ]
+          },
+          "uncovered_mm": 0.405898
+        },
+        "F.Cu": {
+          "center_mm": 1.76425,
+          "longest_piece": {
+            "end": [
+              123.33949,
+              87.5636
+            ],
+            "mm": 0.226274,
+            "start": [
+              123.17949,
+              87.4036
+            ]
+          },
+          "uncovered_mm": 0.407489
+        },
+        "In3_SIGNAL.Cu": {
+          "center_mm": 62.937405,
+          "longest_piece": {
+            "end": [
+              167.9779,
+              102.82408
+            ],
+            "mm": 0.222739,
+            "start": [
+              167.8204,
+              102.98158
+            ]
+          },
+          "uncovered_mm": 0.815795
+        }
+      },
+      "transitions": [
+        {
+          "reason": "different reference nets, check transfer capacitor",
+          "signal_layers": [
+            "F.Cu",
+            "In3_SIGNAL.Cu"
+          ],
+          "status": "unverified",
+          "xy_mm": [
+            123.33949,
+            87.5636
+          ]
+        },
+        {
+          "signal_layers": [
+            "B.Cu",
+            "In3_SIGNAL.Cu"
+          ],
+          "status": "no_local_stitch",
+          "xy_mm": [
+            167.8204,
+            102.98158
+          ]
+        }
+      ]
+    },
+    "PCIE0_TX2_P": {
+      "issues": [],
+      "layers": {
+        "B.Cu": {
+          "center_mm": 0.835162,
+          "longest_piece": {
+            "end": [
+              167.8204,
+              102.35658
+            ],
+            "mm": 0.24006,
+            "start": [
+              167.58034,
+              102.35658
+            ]
+          },
+          "uncovered_mm": 0.405899
+        },
+        "F.Cu": {
+          "center_mm": 1.764243,
+          "longest_piece": {
+            "end": [
+              122.87449,
+              87.4036
+            ],
+            "mm": 0.226274,
+            "start": [
+              122.71449,
+              87.5636
+            ]
+          },
+          "uncovered_mm": 0.407488
+        },
+        "In3_SIGNAL.Cu": {
+          "center_mm": 62.616726,
+          "longest_piece": {
+            "end": [
+              167.8204,
+              102.35658
+            ],
+            "mm": 0.222739,
+            "start": [
+              167.9779,
+              102.51408
+            ]
+          },
+          "uncovered_mm": 0.815792
+        }
+      },
+      "transitions": [
+        {
+          "reason": "different reference nets, check transfer capacitor",
+          "signal_layers": [
+            "F.Cu",
+            "In3_SIGNAL.Cu"
+          ],
+          "status": "unverified",
+          "xy_mm": [
+            122.71449,
+            87.5636
+          ]
+        },
+        {
+          "signal_layers": [
+            "B.Cu",
+            "In3_SIGNAL.Cu"
+          ],
+          "status": "no_local_stitch",
+          "xy_mm": [
+            167.8204,
+            102.35658
+          ]
+        }
+      ]
+    },
+    "PCIE0_TX3_N": {
+      "issues": [],
+      "layers": {
+        "B.Cu": {
+          "center_mm": 0.835162,
+          "longest_piece": {
+            "end": [
+              167.8204,
+              105.90089
+            ],
+            "mm": 0.24006,
+            "start": [
+              167.58034,
+              105.90089
+            ]
+          },
+          "uncovered_mm": 0.405898
+        },
+        "F.Cu": {
+          "center_mm": 1.76425,
+          "longest_piece": {
+            "end": [
+              121.8395,
+              87.5636
+            ],
+            "mm": 0.226274,
+            "start": [
+              121.6795,
+              87.4036
+            ]
+          },
+          "uncovered_mm": 0.40749
+        },
+        "In3_SIGNAL.Cu": {
+          "center_mm": 63.406082,
+          "longest_piece": {
+            "end": [
+              167.9779,
+              105.74339
+            ],
+            "mm": 0.222739,
+            "start": [
+              167.8204,
+              105.90089
+            ]
+          },
+          "uncovered_mm": 0.815795
+        }
+      },
+      "transitions": [
+        {
+          "distance_mm": 1.6764207264585997,
+          "signal_layers": [
+            "B.Cu",
+            "In3_SIGNAL.Cu"
+          ],
+          "status": "stitch_candidate",
+          "stitch_mm": [
+            166.675,
+            107.125
+          ],
+          "xy_mm": [
+            167.8204,
+            105.90089
+          ]
+        },
+        {
+          "reason": "different reference nets, check transfer capacitor",
+          "signal_layers": [
+            "F.Cu",
+            "In3_SIGNAL.Cu"
+          ],
+          "status": "unverified",
+          "xy_mm": [
+            121.8395,
+            87.5636
+          ]
+        }
+      ]
+    },
+    "PCIE0_TX3_P": {
+      "issues": [],
+      "layers": {
+        "B.Cu": {
+          "center_mm": 0.835162,
+          "longest_piece": {
+            "end": [
+              167.8204,
+              105.27589
+            ],
+            "mm": 0.24006,
+            "start": [
+              167.58034,
+              105.27589
+            ]
+          },
+          "uncovered_mm": 0.405899
+        },
+        "F.Cu": {
+          "center_mm": 1.764243,
+          "longest_piece": {
+            "end": [
+              121.3745,
+              87.4036
+            ],
+            "mm": 0.226274,
+            "start": [
+              121.2145,
+              87.5636
+            ]
+          },
+          "uncovered_mm": 0.407488
+        },
+        "In3_SIGNAL.Cu": {
+          "center_mm": 64.369002,
+          "longest_piece": {
+            "end": [
+              167.9779,
+              105.43339
+            ],
+            "mm": 0.222739,
+            "start": [
+              167.8204,
+              105.27589
+            ]
+          },
+          "uncovered_mm": 0.815792
+        }
+      },
+      "transitions": [
+        {
+          "signal_layers": [
+            "B.Cu",
+            "In3_SIGNAL.Cu"
+          ],
+          "status": "no_local_stitch",
+          "xy_mm": [
+            167.8204,
+            105.27589
+          ]
+        },
+        {
+          "reason": "different reference nets, check transfer capacitor",
+          "signal_layers": [
+            "F.Cu",
+            "In3_SIGNAL.Cu"
+          ],
+          "status": "unverified",
+          "xy_mm": [
+            121.2145,
+            87.5636
+          ]
+        }
+      ]
+    }
+  },
+  "source_unchanged": true,
+  "transition_summary": {
+    "no_local_stitch": 8,
+    "stitch_candidate": 10,
+    "unverified": 18
+  }
+}

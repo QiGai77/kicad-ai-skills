@@ -37,3 +37,9 @@ Insert these objects at the schematic root outside `lib_symbols`. Coordinates ar
   (effects (font (size 1.75 1.75) (bold yes)) (justify left))
   (uuid "0181b524-beb4-452e-a699-d0bbca213d4e"))
 ```
+
+## Freeze functional checks before drawing
+
+For each required function record its source, values, supply and return, clocks, enables, reset, pin mapping, both sides of series parts and fault state. Distinguish functions inside modules from circuitry required on this board. Flag omissions. Try a negative case by swapping expected P/N in a test manifest while preserving the source.
+
+With the repository, highspeed_review.py reads functions entries containing source, parts (reference to value) and nets (net name to a list of reference.pin keys). Compare XML and PCB against independent expectations and inspect global pin differences. Report uncovered requirements. Expectations derived from an existing board test regression only. Missing requirements cannot be inferred from agreement. Verify firmware, timing, startup, protection thresholds and functional behavior separately.

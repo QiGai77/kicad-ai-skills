@@ -1,0 +1,64 @@
+{
+  "packages": ["IC1"],
+  "source": "Cynthion USB projection; adjacent GND hypotheses",
+  "nets": [
+    "/AUX Port/AUX PHY/PHY_D+",
+    "/AUX Port/AUX PHY/PHY_D-",
+    "/CONTROL Port/CONTROL PHY/PHY_D+",
+    "/CONTROL Port/CONTROL PHY/PHY_D-",
+    "/TARGET Port/TARGET PHY/PHY_D+",
+    "/TARGET Port/TARGET PHY/PHY_D-"
+  ],
+  "stitch_radius_mm": 2,
+  "references": {
+    "F.Cu": [
+      "In1.Cu",
+      "GND"
+    ],
+    "B.Cu": [
+      "In4.Cu",
+      "GND"
+    ]
+  },
+  "functions": {
+    "cynthion": {
+      "source": "pinned Cynthion AUX PHY signal and power regression",
+      "parts": {
+        "IC1": "ECP5-BGA256",
+        "FL1": "Filter_EMI_CommonMode",
+        "U11": "USB3343-CP",
+        "RN8": "0"
+      },
+      "nets": {
+        "/AUX Port/AUX PHY/PHY_D+": [
+          "FL1.1",
+          "U11.14"
+        ],
+        "/AUX Port/AUX PHY/PHY_D-": [
+          "FL1.3",
+          "U11.13"
+        ],
+        "/AUX Port/AUX PHY/CLK": [
+          "RN8.8",
+          "U11.21"
+        ],
+        "/AUX Port/AUX_PHY.CLK": [
+          "RN8.1",
+          "IC1.D16"
+        ],
+        "+3V3": [
+          "U11.9",
+          "U11.15",
+          "U11.16",
+          "U11.18"
+        ],
+        "GND": [
+          "U11.25"
+        ],
+        "/AUX Port/AUX_PHY.~{RESET}": [
+          "U11.22"
+        ]
+      }
+    }
+  }
+}

@@ -107,7 +107,10 @@ cp -R ./skills/* "$HOME/.agents/skills/"
 ## 不只是提示词：工程工具
 
 - **[工程复核](tools/README.md)**：在工程副本运行检查，导出原理图、BOM、铜层图、裸板 STEP 与分阶段报告。
-- **[多端布局与布线规划](skills/pcb-zh/references/routing-planner.md)**：对目标相关网络和普通网显式约束，比较候选拓扑、次序、换层、通孔与长度；不自动修改源板。
+- **[多器件联合布局](tools/README.md#联合布局)**：先核对针序和通道宽度，再联合比较局部平移、旋转、回路和可选的普通网试布，列出每个淘汰原因。
+- **[高速板实测与复核](tests/highspeed/README.md)**：在副本上重铺铜，对照原理图和焊盘，按实际填充多边形定位参考层缺口与接续孔。附 Jetson Nano 与 Cynthion 复测数据。
+- **[差分与 BGA 扇出](skills/pcb-zh/references/escape.md)**：差分对同步绕障与成对换层，完整单端球阵分层逃逸。混合封装逐球追踪到表层出口或首枚过孔。
+- **[多端布局与布线规划](skills/pcb-zh/references/routing-planner.md)**：对目标相关网络和普通网显式约束，用多因素 A* 比较线长、转角、临近障碍和换层代价，冲突时限次重布；不自动修改源板。
 - **[关键网复核](skills/pcb-zh/references/constraints.md)**：明确端点、拓扑、参考面及来源；提供简单差分链的实际长度、层序、换层匹配检查。
 - **[视觉验收](skills/pcb-zh/references/visual-acceptance.md)**：量化字号、遮挡候选、丝印、元件朝向和异常短线，再结合人工看图。
 - **[KiCad Quality MCP](mcp/README.md)**：可从命令行运行，或通过 [Codex TOML](mcp/examples/codex.toml) / [JSON](mcp/examples/mcp.json) 配置接入 AI。
@@ -116,12 +119,12 @@ cp -R ./skills/* "$HOME/.agents/skills/"
 
 | 当前证据 | 结果 |
 | --- | --- |
-| 软件回归 | 38 项不同自动化用例通过（含原生 KiCad Python 测试）。 |
+| 软件回归 | 覆盖原生 KiCad、局部联合布局及普通网间距。复测方法见下方记录。 |
 | 原生工程 | Arduino Uno Shield、STM32H7 DevEBox、PIC Programmer，实际 KiCad 10.0.8 检查并保留源工程。 |
 | 电路知识 | 6 类典型电路，14 类关键路径设计知识，6 个读取原生 PCB 的固定版本案例、4 个嘉立创索引级候选。 |
-| 完整工程交付 | 尚未完成所有 20 个任务三轮独立评测、制造反馈和实板测量。 |
+| 完整工程交付 | 仍需独立工程复测、制造反馈和实板测量。 |
 
-查看 [工程回归记录](tests/engineering_validation.md) 和 [95/100 独立验收标准](tests/README.md)。布线规划只是候选，DRC 零错误不等于电气正确，更不等于量产放行。
+查看 [工程回归记录](tests/engineering_validation.md) 和 [测试说明](tests/README.md)。布线规划只是候选，DRC 零错误不等于电气正确，更不等于量产放行。
 
 ## License
 

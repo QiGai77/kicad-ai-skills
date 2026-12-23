@@ -7,6 +7,8 @@ DRC, connectivity, clearance, layer/reference and electrical review.
 from __future__ import annotations
 
 import argparse
+from collections import Counter
+from functools import lru_cache
 import heapq
 import hashlib
 import re
@@ -54,6 +56,8 @@ class Obstacle:
     layers: frozenset[str]
     owner: str | None = None
     pad: bool = False
+    clearance: int = 0
+    circular: bool = False
 
 
 @dataclass(frozen=True)
@@ -79,14 +83,67 @@ class Budget:
         self.left = count
 
     def spend(self):
+        if self.left <= 0:
+            return False
         self.left -= 1
-        return self.left >= 0
+        return True
 
 
 DIRECTIONS = ((1,0),(-1,0),(0,1),(0,-1),(1,1),(1,-1),(-1,1),(-1,-1))
 
 
-def route(net, obstacles, extent, copper, step, budget):
+@dataclass(frozen=True)
+class Policy:
+    # Costs expressed in grid pitches, not electrical measurements.
+    bend: float = 0.6
+    via: float = 12
+    proximity: float = 0.25
+    congestion: float = 3
+    retries: int = 2
+
+
+def policy(cfg):
+    raw = cfg.get("policy", {})
+    if not isinstance(raw, dict) or raw.keys() - Policy.__annotations__.keys():
+        raise ValueError("unknown routing policy option")
+    for key, value in raw.items():
+        if key == "retries":
+            if type(value) is not int or not 0 <= value <= 3:
+                raise ValueError("retries must be an integer from 0 to 3")
+        elif (type(value) not in (float, int) or not 0 <= value <= 100
+              or (key == "via" and value < 1)):
+            raise ValueError("routing costs must be 0..100, via at least 1")
+    return Policy(**raw)
+
+
+def turn_units(old, new):
+    if old == -1 or old == new:
+        return 0
+    ax, ay = DIRECTIONS[old]
+    bx, by = DIRECTIONS[new]
+    dot = ax*bx + ay*by
+    return 1 if dot > 0 else 3 if dot == 0 else 8
+
+
+def lower_bound(tree, step, via):
+    # Relax a large tree to its bounding rectangle. Both bounds ignore obstacles.
+    xs, ys, layers = zip(*tree)
+    left, right, top, bottom = min(xs), max(xs), min(ys), max(ys)
+    layers = set(layers)
+    def octile(dx, dy):
+        return max(dx, dy) + (math.sqrt(2)-1)*min(dx, dy)
+    @lru_cache(maxsize=32768)
+    def estimate(x, y, layer):
+        if len(tree) <= 16:
+            return min(octile(abs(x-u), abs(y-v)) + (l != layer)*step*via
+                       for u, v, l in tree)
+        return (octile(max(left-x, x-right, 0), max(top-y, y-bottom, 0))
+                + (layer not in layers)*step*via)
+    return estimate
+
+
+def route(net, obstacles, extent, copper, step, budget, weights=Policy(),
+          history=None, conflicts=None, stats=None):
     """Grow a connected tree by routing the nearest unconnected terminal.
 
     State includes heading and via count; no crossing other-net reserved boxes.
@@ -98,11 +155,32 @@ def route(net, obstacles, extent, copper, step, budget):
     via_margin = (net.via+1)//2 + net.space
     via_bounds = Rect(extent.x1+via_margin, extent.y1+via_margin,
                       extent.x2-via_margin, extent.y2-via_margin)
-    planar = {l: [o.box.expand(margin) for o in obstacles if l in o.layers and
-                 not (o.pad and o.owner == net.name)] for l in net.layers}
-    via_boxes = [o.box.expand(via_margin) for o in obstacles if o.layers.intersection(copper)]
-    def blocked(a,b,l):
-        return not allowed.has(*b) or any(r.hit(a,b) for r in planar[l])
+    history = history or {}
+    planar = {layer: [(o.box.expand((net.width+1)//2 + max(net.space, o.clearance)),
+                       o.owner if not o.pad else None)
+                      for o in obstacles if layer in o.layers and
+                      not (o.pad and o.owner == net.name)] for layer in net.layers}
+    via_boxes = [o.box.expand((net.via+1)//2 + max(net.space, o.clearance))
+                 for o in obstacles if o.layers.intersection(copper)]
+    halos = {l: [r.expand(step) for r, _ in rects] for l, rects in planar.items()}
+
+    @lru_cache(maxsize=65536)
+    def blocked(a, b, l):
+        if not allowed.has(*b):
+            return True
+        for rect, owner in planar[l]:
+            if rect.hit(a, b):
+                if owner and conflicts is not None:
+                    conflicts[owner, b[0], b[1], l] += 1
+                return True
+        return False
+
+    @lru_cache(maxsize=32768)
+    def near(x, y, layer):
+        return (min(x-allowed.x1, allowed.x2-x, y-allowed.y1, allowed.y2-y) <= step
+                or any(box.has(x, y) for box in halos[layer]))
+
+    bends = exposure = turn_cost = 0
     def states(t):
         x,y = t.xy
         return {(x,y,l) for l in net.layers if l in t.layers and not blocked((x,y),(x,y),l)}
@@ -122,18 +200,18 @@ def route(net, obstacles, extent, copper, step, budget):
             tree |= targets
             remaining.remove(i)
             continue
-        # Search from target to tree, with admissible octile distance omitted
-        # when a large target set makes the heuristic more expensive than search.
+        estimate = lower_bound(tree, step, weights.via)
         origins = sorted(targets)
         serial = itertools.count()
         queue, dist, previous = [], {}, {}
         for p in origins:
             key = (*p, -1, 0)
             dist[key] = 0.0
-            heapq.heappush(queue,(0.,next(serial),key))
+            heapq.heappush(queue,(estimate(*p),0.,next(serial),key))
         goal = None
         while queue:
-            cost,_,s = heapq.heappop(queue)
+            _,neg_cost,_,s = heapq.heappop(queue)
+            cost = -neg_cost
             if cost != dist.get(s):
                 continue
             if not budget.spend():
@@ -145,17 +223,21 @@ def route(net, obstacles, extent, copper, step, budget):
             for j,(dx,dy) in enumerate(DIRECTIONS):
                 p=(x+dx*step,y+dy*step)
                 if not blocked((x,y),p,l):
-                    options.append(((*p,l,j,v),step*(math.sqrt(2) if dx and dy else 1)+ (step*.25 if d not in (-1,j) else 0)))
+                    pressure = history.get((*p, l), 0)
+                    base = math.sqrt(2) if dx and dy else 1
+                    penalty = (weights.bend*turn_units(d, j) + weights.proximity*near(*p, l)
+                               + weights.congestion*pressure)
+                    options.append(((*p, l, j, v), step*(base + penalty)))
             # Through vias reserve all copper layers, even reference planes.
             if used+v < net.vias and via_bounds.has(x,y) and not any(r.has(x,y) for r in via_boxes):
                 for ll in net.layers:
                     if ll!=l and not blocked((x,y),(x,y),ll):
-                        options.append(((x,y,ll,-1,v+1),10*step))
+                        options.append(((x,y,ll,-1,v+1),weights.via*step))
             for n,weight in options:
                 price=cost+weight
                 if price < dist.get(n,math.inf):
                     dist[n]=price;previous[n]=s
-                    heapq.heappush(queue,(price,next(serial),n))
+                    heapq.heappush(queue,(price+estimate(*n[:3]),-price,next(serial),n))
         if goal is None:
             return None,'no path in conservative grid'
         used += goal[4]
@@ -163,8 +245,16 @@ def route(net, obstacles, extent, copper, step, budget):
         while True:
             p.append(goal[:3])
             if goal not in previous: break
-            goal=previous[goal]
+            parent = previous[goal]
+            if goal[3] != -1:
+                turn = turn_units(parent[3], goal[3])
+                turn_cost += turn
+                bends += int(turn > 0)
+                exposure += int(near(*goal[:3]))
+            goal = parent
         tree.update(p);tree |= targets;paths.append(p);remaining.remove(i)
+    if stats is not None:
+        stats.update(bends=bends, turn_units=turn_cost, near_steps=exposure)
     return paths,None
 
 
@@ -175,40 +265,114 @@ def reservations(net, paths, copper):
             via=a[2]!=b[2]
             rad=math.ceil((net.via if via else net.width)/2)
             box=Rect(min(a[0],b[0])-rad,min(a[1],b[1])-rad,max(a[0],b[0])+rad,max(a[1],b[1])+rad)
-            # Reserve owner's clearance too: treating both margins cumulatively
-            # is conservative and can reject a valid route.
-            out.append(Obstacle(box.expand(net.space),frozenset(copper if via else [a[2]])))
+            # One edge-to-edge gap, using the stricter of the two selected nets.
+            out.append(Obstacle(box, frozenset(copper if via else [a[2]]), owner=net.name, clearance=net.space))
     return out
 
 
-def compare(nets, obstacles, extent, copper, step, budget_per_order):
-    """Compare a deterministic set of orders; failures never become routes."""
-    orderings=[list(nets),list(reversed(nets)),sorted(nets,key=lambda n:(-len(n.terminals),-n.width,n.name))]
-    if len(nets)<=3:
-        orderings.extend(map(list,itertools.permutations(nets)))
-    seen=set(); results=[]
+def attempt(order, obstacles, extent, copper, step, budget, weights, history):
+    occupied = list(obstacles)
+    solved, failed = [], []
+    length = 0.
+    vias = turns = bends = exposure = 0
+    conflicts = Counter()
+    for net in order:
+        hits, stats = Counter(), {}
+        paths, reason = route(net, occupied, extent, copper, step, budget, weights,
+                              history.get(net.name), hits, stats)
+        if reason:
+            failed.append(dict(net=net.name, reason=reason))
+            conflicts.update(hits)
+            continue
+        occupied.extend(reservations(net, paths, copper))
+        length += sum(math.dist(a[:2], b[:2]) for p in paths for a, b in zip(p, p[1:]))
+        vias += sum(a[2] != b[2] for p in paths for a, b in zip(p, p[1:]))
+        bends += stats['bends']
+        exposure += stats['near_steps']
+        turns += stats['turn_units']
+        solved.append(dict(net=net.name, **stats, paths=[
+            [[x/MM, y/MM, layer] for x, y, layer in p] for p in paths]))
+    # History steers exploration only. Compare final solutions on the same scale.
+    cost = length/step + weights.via*vias + weights.bend*turns + weights.proximity*exposure
+    return dict(order=tuple(n.name for n in order), routed=solved, unrouted=failed,
+                length_mm=round(length/MM, 4), through_vias=vias, bends=bends,
+                near_steps=exposure, cost_pitches=round(cost, 6)), conflicts
+
+
+def rank(row):
+    return (-len(row['routed']), row['cost_pitches'], row['through_vias'],
+            row['bends'], row['length_mm'], row['order'])
+
+
+def compare(nets, obstacles, extent, copper, step, budget_per_order, weights=Policy()):
+    """Replan provisional copper only. All retries share the original order budget."""
+    orderings = [list(nets), list(reversed(nets)),
+                 sorted(nets, key=lambda n: (-len(n.terminals), -n.width, n.name))]
+    if len(nets) <= 3:
+        orderings.extend(map(list, itertools.permutations(nets)))
+    seen, results = set(), []
     for order in orderings:
-        names=tuple(n.name for n in order)
-        if names in seen: continue
+        names = tuple(n.name for n in order)
+        if names in seen:
+            continue
         seen.add(names)
-        occupied=list(obstacles);solved=[];failed=[];length=0.;vias=0
-        budget=Budget(budget_per_order)
-        for net in order:
-            paths,reason=route(net,occupied,extent,copper,step,budget)
-            if reason:
-                failed.append({'net':net.name,'reason':reason});continue
-            occupied.extend(reservations(net,paths,copper))
-            length+=sum(math.dist(a[:2],b[:2]) for p in paths for a,b in zip(p,p[1:]))
-            vias+=sum(a[2]!=b[2] for p in paths for a,b in zip(p,p[1:]))
-            solved.append({'net':net.name,'paths': [[[x/MM,y/MM,l] for x,y,l in p] for p in paths]})
-        results.append({'order':names,'routed':solved,'unrouted':failed,'length_mm':round(length/MM,4),'through_vias':vias})
-    return sorted(results,key=lambda r:(-len(r['routed']),r['through_vias'],r['length_mm'],r['order']))
+        budget = Budget(budget_per_order)
+        history, log, best = {}, [], None
+        for _ in range(weights.retries + 1):
+            row, conflicts = attempt(order, obstacles, extent, copper, step, budget,
+                                     weights, history)
+            log.append(dict(order=row['order'], solved=len(row['routed']),
+                            conflict_cells=len(conflicts), remaining=budget.left))
+            if best is None or rank(row) < rank(best):
+                best = row
+            if not conflicts or not budget.left:
+                break
+            # Discourage each blocking owner from reclaiming contested cells.
+            for (owner, x, y, layer), _count in conflicts.most_common(1024):
+                heat = history.setdefault(owner, Counter())
+                for dx, dy in ((0, 0),) + DIRECTIONS:
+                    cell = (x+dx*step, y+dy*step, layer)
+                    heat[cell] = min(4, heat[cell]+1)
+            failed = {item['net'] for item in row['unrouted']}
+            order = sorted(order, key=lambda n: n.name not in failed)
+        best.update(initial_order=names, attempts=log, states=budget_per_order-budget.left)
+        results.append(best)
+    return sorted(results, key=rank)
+
+
+def validate_rectangle(lines):
+    """Each boundary interval must be covered exactly once, including split sides."""
+    axes = [list(t) for t in zip(*(p for line in lines for p in line))]
+    limits = [(min(t), max(t)) for t in axes]
+    sides = {(i, v): [] for i in (0, 1) for v in limits[i]}
+    if len(sides) != 4:
+        raise ValueError("degenerate outline")
+    for a, b in lines:
+        axis = 0 if a[0] == b[0] else 1
+        key = (axis, a[axis])
+        if a == b or a[axis] != b[axis] or key not in sides:
+            raise ValueError("unsupported board outline")
+        sides[key].append(sorted((a[1-axis], b[1-axis])))
+    for (axis, _), spans in sides.items():
+        cursor, end = limits[1-axis]
+        for lo, hi in sorted(spans):
+            if lo != cursor:
+                raise ValueError("gap or overlap in board outline")
+            cursor = hi
+        if cursor != end:
+            raise ValueError("incomplete board outline")
 
 
 def extract(path, config):
     import pcbnew as k
     board=k.LoadBoard(str(path))
     if board is None: raise ValueError('KiCad could not load board')
+    return extract_board(board, config)
+
+
+def extract_board(board, config):
+    """Accept in-memory placement trials without serializing or editing the input."""
+    import pcbnew as k
     copper=[board.GetLayerName(l) for l in board.GetEnabledLayers().Seq() if k.IsCopperLayer(l)]
     # Board shape supported only as one exact axis-aligned rectangle.
     edges=[s for s in board.GetDrawings() if s.GetLayer()==k.Edge_Cuts]
@@ -216,15 +380,10 @@ def extract(path, config):
     if len(edges)==1 and edges[0].GetShape()==k.SHAPE_T_RECT:
         a,b=xy(edges[0].GetStart()),xy(edges[0].GetEnd())
         points={a,b}
-    elif len(edges)==4 and all(s.GetShape()==k.SHAPE_T_SEGMENT for s in edges):
+    elif len(edges)>=4 and all(s.GetShape()==k.SHAPE_T_SEGMENT for s in edges):
         lines=[(xy(s.GetStart()),xy(s.GetEnd())) for s in edges]
         points={p for pair in lines for p in pair}
-        xs={p[0] for p in points};ys={p[1] for p in points}
-        if len(xs)!=2 or len(ys)!=2 or points!=set(itertools.product(xs,ys)):
-            raise ValueError('unsupported board outline')
-        expected={frozenset([a,b]) for a,b in itertools.combinations(points,2) if a[0]==b[0] or a[1]==b[1]}
-        if {frozenset(line) for line in lines}!=expected:
-            raise ValueError('outline is not a closed rectangle')
+        validate_rectangle(lines)
     else: raise ValueError('only one rectangular board without cutouts supported')
     extent=Rect(min(p[0] for p in points),min(p[1] for p in points),max(p[0] for p in points),max(p[1] for p in points))
     if extent.x1>=extent.x2 or extent.y1>=extent.y2: raise ValueError('invalid board outline')
@@ -239,10 +398,11 @@ def extract(path, config):
             if d.IsOnCopperLayer(): obstacles.append(Obstacle(bounds(d),layers(d)))
         for pad in fp.Pads():
             net=pad.GetNetname();ls=layers(pad)
+            gap=next((mm(r["clearance_mm"]) for r in config["nets"] if r["name"]==net),0)
             # NPTH, mechanical holes, and unspecified-layer pads reserve all layers.
             if pad.GetAttribute()==k.PAD_ATTRIB_NPTH or not ls:
                 obstacles.append(Obstacle(bounds(pad),frozenset(copper)));continue
-            obstacles.append(Obstacle(bounds(pad),ls,net,True))
+            obstacles.append(Obstacle(bounds(pad),ls,net,True,gap,pad.GetShape()==k.PAD_SHAPE_CIRCLE))
             if net:
                 tls=ls if pad.GetAttribute()==k.PAD_ATTRIB_PTH else frozenset([board.GetLayerName(pad.GetLayer())])
                 terminals.setdefault(net,[]).append(Terminal(fp.GetReference()+'.'+pad.GetNumber(),xy(pad.GetPosition()),tls))
@@ -279,6 +439,7 @@ def mm(value):
 def validate_config(cfg):
     if not isinstance(cfg,dict) or not isinstance(cfg.get('nets'),list) or not 1<=len(cfg['nets'])<=8:
         raise ValueError('1..8 unique explicitly approved nets required')
+    policy(cfg)
     names=set()
     for r in cfg['nets']:
         if not isinstance(r,dict) or not isinstance(r.get('name'),str) or not r['name'] or r['name'] in names:
@@ -321,12 +482,12 @@ def main():
         nets,skipped,obstacles,extent,copper=extract(a.board,cfg)
         if ((extent.x2-extent.x1)//step+1)*((extent.y2-extent.y1)//step+1)>250000:
             raise ValueError('board/grid exceeds bounded search extent')
-        result=compare(nets,obstacles,extent,copper,step,budget) if nets else []
+        result=compare(nets,obstacles,extent,copper,step,budget,policy(cfg)) if nets else []
         evidence['source_unchanged']=source_hash==sha(a.board) and constraint_hash==sha(a.constraints)
         if not evidence['source_unchanged']:
             raise ValueError('input changed during planning; discard output')
         import pcbnew
-        evidence.update(kicad_version=pcbnew.Version(), grid_mm=step/MM, states_per_order=budget)
+        evidence.update(policy=vars(policy(cfg)), kicad_version=pcbnew.Version(), grid_mm=step/MM, states_per_order=budget)
     except (ImportError, ValueError, OSError, RuntimeError, AttributeError,TypeError,KeyError) as exc:
         print(json.dumps({'release_allowed':False,'status':'unsupported','error':str(exc),'evidence':evidence},ensure_ascii=False,indent=2))
         return 2
