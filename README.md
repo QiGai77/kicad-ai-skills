@@ -122,7 +122,7 @@ cp -R ./skills/* "$HOME/.agents/skills/"
 | 电路知识 | 6 类典型电路，14 类关键路径设计知识，6 个读取原生 PCB 的固定版本案例、4 个嘉立创索引级候选。 |
 | 完整工程交付 | 仍需独立工程复测、制造反馈和实板测量。 |
 
-查看 [工程回归记录](tests/engineering_validation.md) 和 [独立验收任务](tests/README.md)。布线规划只是候选，DRC 零错误不等于电气正确，更不等于量产放行。
+查看 [工程回归记录](tests/engineering_validation.md) 和 [测试说明](tests/README.md)。布线规划只是候选，DRC 零错误不等于电气正确，更不等于量产放行。
 
 ## License
 
