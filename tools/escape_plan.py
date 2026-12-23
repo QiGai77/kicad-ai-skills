@@ -25,7 +25,7 @@ def clear(a, b, radius, bounds, boxes):
             and not any(box.expand(radius).hit(a, b) for box in boxes))
 
 
-def pair(start, end, offset, width, gap, high, step, free, budget):
+def pair(start, end, offset, width, gap, high, step, free, budget, layers=None, change=None, spacing=0):
     """A* on synchronized, monotone lanes. No independent P/N shortcuts."""
     axis = 0 if offset[0] == 0 else 1
     cross = 1-axis
@@ -39,7 +39,8 @@ def pair(start, end, offset, width, gap, high, step, free, budget):
     # A slope-limited graph keeps any two opposite-lane points >= pitch/sqrt(2)
     # apart. Block diagonal steps entirely if this lower bound is insufficient.
     diagonal = pitch*pitch >= 2*(width+gap)**2
-    initial = (start, 0)
+    stages = len(layers) if layers else 1
+    initial = (start, 0, 0, 0)
     queue = [(0, 0, initial)]
     cost, parent = {initial: 0}, {}
     expanded = 0
@@ -47,24 +48,40 @@ def pair(start, end, offset, width, gap, high, step, free, budget):
         _, g, node = heapq.heappop(queue)
         if cost[node] != g:
             continue
-        p, last = node
+        p, last, stage, cooldown = node
         expanded += 1
         if expanded > budget:
             raise ValueError('pair search budget exhausted')
         if p == end:
-            path = [p]
+            if stage != stages-1:
+                continue
+            path, indices = [p], [stage]
             while node in parent:
                 node = parent[node]
                 path.append(node[0])
+                indices.append(node[2])
             path.reverse()
+            indices.reverse()
             other = [(x+offset[0], y+offset[1]) for x, y in path]
             length = sum(math.dist(a, b) for a, b in zip(path, path[1:]))
             tilted = any(a[cross] != b[cross] for a, b in zip(path, path[1:]))
-            return dict(paths=[list(map(xy, line)) for line in (path, other)],
+            result = dict(paths=[list(map(xy, line)) for line in (path, other)],
                         length_each_mm=length/MM, centerline_skew_mm=0, states=expanded,
                         gap_lower_bound_mm=(pitch/(math.sqrt(2) if tilted else 1)-width)/MM)
+            if layers:
+                result['layers'] = [layers[i] for i in indices]
+                result['transitions'] = [dict(p=xy(path[i]), n=xy(other[i]),
+                    stitch=xy(change(path[i], indices[i])), index=i)
+                    for i in range(len(path)-1) if indices[i] != indices[i+1]]
+            return result
+        if stage+1 < stages and p != start and not last and not cooldown and change(p, stage):
+            nxt = (p, 0, stage+1, spacing)
+            price = g + 12
+            if price < cost.get(nxt, math.inf):
+                parent[nxt], cost[nxt] = node, price
+                heapq.heappush(queue, (price+abs(end[axis]-p[axis])/step, price, nxt))
         for slope in (0, -1, 1):
-            if slope and (not diagonal or slope == -last or p == start):
+            if slope and (cooldown or not diagonal or slope == -last or p == start):
                 continue
             q = list(p)
             q[axis] += sign*step
@@ -75,8 +92,8 @@ def pair(start, end, offset, width, gap, high, step, free, budget):
             if left < delta or (left == 0 and slope):
                 continue
             price = g + (math.sqrt(2) if slope else 1) + (slope != last)*0.8
-            nxt = (q, slope)
-            if price >= cost.get(nxt, math.inf) or not free(p, q, offset):
+            nxt = (q, slope, stage, max(0, cooldown-step))
+            if price >= cost.get(nxt, math.inf) or not (free(p, q, offset, stage) if layers else free(p, q, offset)):
                 continue
             parent[nxt], cost[nxt] = node, price
             bound = (left + delta*(math.sqrt(2)-1))/step
@@ -190,27 +207,37 @@ def fanout(selected, array, cfg, bounds, obstacles):
 def plan(path, cfg):
     import pcbnew as k
     common = 'mode source reference_review layer width_mm clearance_mm states pads'
-    paired = cfg['mode'] == 'pair'
-    if cfg['mode'] not in ('pair', 'bga'):
-        raise ValueError('select pair or bga')
+    cross = cfg['mode'] == 'transition'
+    paired = cfg['mode'] in ('pair', 'transition')
+    if cross:
+        common += ' route_layers via_mm drill_mm stitch_net stitch_radius_mm'
+    if cfg['mode'] not in ('pair', 'transition', 'bga', 'array'):
+        raise ValueError('select pair, transition, bga or array')
+    full = cfg['mode'] == 'array'
     required(cfg, common + (' grid_mm max_gap_mm' if paired else
-                            ' pitch_mm via_mm drill_mm exit_layer'))
+                            ' pitch_mm via_mm drill_mm ' + ('exit_layers' if full else 'exit_layer')))
     if not isinstance(cfg['source'], str) or not cfg['source'].strip() or cfg['reference_review'] != 'confirmed':
         raise ValueError('constraint source and reference review required')
     if type(cfg['states']) is not int or not 1 <= cfg['states'] <= 100000:
         raise ValueError('states must be 1..100000')
     keys = cfg['pads']
     if (not isinstance(keys, list) or not all(isinstance(r, str) for r in keys)
-            or len(set(keys)) != len(keys) or (len(keys) != 4 if paired else not 1 <= len(keys) <= 32)):
+            or len(set(keys)) != len(keys) or (len(keys) != 4 if paired else not 1 <= len(keys) <= (1024 if full else 32))):
         raise ValueError('invalid or repeated pad identifiers')
     board = k.LoadBoard(str(path))
     if not board or any(list(f.Zones()) for f in board.GetFootprints()):
         raise ValueError('unsupported board or footprint zones')
     _, _, obs, bounds, copper = extract_board(board, {'nets': []})
     layer = cfg['layer']
-    if layer not in copper or (not paired and
+    if layer not in copper or (not paired and not full and
             (cfg['exit_layer'] not in copper or cfg['exit_layer'] == layer)):
         raise ValueError('invalid layer assignment')
+    route_layers = cfg.get('route_layers', [layer])
+    if cross and (not isinstance(route_layers, list) or len(route_layers) not in (2, 3)
+                  or route_layers[0] != layer or route_layers[-1] not in ('F.Cu', 'B.Cu')
+                  or any(l not in copper for l in route_layers)
+                  or any(a == b for a,b in zip(route_layers, route_layers[1:]))):
+        raise ValueError('invalid transition layer sequence')
     voids = cfg.get('reference_voids_mm', [])
     if not isinstance(voids, list) or len(voids) > 256:
         raise ValueError('expected up to 256 projected reference voids')
@@ -237,7 +264,7 @@ def plan(path, cfg):
             key = ref + '.' + p.GetNumber()
             if key in keys:
                 if (key in pads or not net or p.GetAttribute() != k.PAD_ATTRIB_SMD
-                        or board.GetLayerName(p.GetLayer()) != layer):
+                        or board.GetLayerName(p.GetLayer()) != (route_layers[-1] if cross and keys.index(key)%2 else layer)):
                     raise ValueError('expected unique named SMD endpoints on launch layer')
                 pads[key] = net, a
     if set(pads) != set(keys):
@@ -253,6 +280,9 @@ def plan(path, cfg):
         refs = {r.rsplit('.', 1)[0] for r in keys}
         if len(refs) != 1 or len(set(nets)) != len(keys):
             raise ValueError('select distinct nets on one package')
+        if full:
+            from array_escape import breakout
+            return breakout(pads, grid[refs.pop()], cfg, bounds, obs, copper)
         return fanout(pads, grid[refs.pop()], cfg, bounds, obs)
     if nets[0] != nets[1] or nets[2] != nets[3] or nets[0] == nets[2]:
         raise ValueError('expected P-start P-end N-start N-end')
@@ -261,16 +291,39 @@ def plan(path, cfg):
     if off != (d[0]-b[0], d[1]-b[1]):
         raise ValueError('pair offsets or polarity differ')
     width, gap = mm(cfg['width_mm']), mm(cfg['clearance_mm'])
-    boxes = [[o.box for o in obs if layer in o.layers and not (o.pad and o.owner == n)]
-             for n in (nets[0], nets[2])]
-    def free(p, q, delta):
+    if cross:
+        via = mm(cfg['via_mm'])
+        stitch = cfg['stitch_net']
+        radius = mm(cfg['stitch_radius_mm'])
+        if (not stitch or stitch in nets or via <= mm(cfg['drill_mm']) or via < width
+                or math.hypot(*off) < via+gap
+                or math.hypot(*off)/math.sqrt(2) < (via+width)/2+gap):
+            raise ValueError('invalid via, reference or pair pitch')
+        through = [(t.GetPosition().x, t.GetPosition().y) for t in board.GetTracks()
+                   if isinstance(t, k.PCB_VIA) and t.GetNetname() == stitch
+                   and t.GetViaType() == k.VIATYPE_THROUGH]
+        if not through:
+            raise ValueError('no reference through via')
+        via_boxes = [o.box for o in obs]
+        @lru_cache(maxsize=8192)
+        def change(p, stage):
+            q = p[0]+off[0], p[1]+off[1]
+            if not all(clear(v, v, (via+1)//2+gap, bounds, via_boxes) for v in (p,q)):
+                return None
+            dist, candidate = min((max(math.dist(p, v), math.dist(q, v)), v) for v in through)
+            return candidate if dist <= radius else None
+    boxes_by_layer = [[[o.box for o in obs if l in o.layers and not (o.pad and o.owner == n)]
+                       for n in (nets[0], nets[2])] for l in route_layers]
+    def free(p, q, delta, stage=0):
+        boxes = boxes_by_layer[stage]
         def shift(t):
             return t[0]+delta[0], t[1]+delta[1]
         margin = gap + (width+1)//2
         return (clear(p, q, margin, bounds, boxes[0])
                 and clear(shift(p), shift(q), margin, bounds, boxes[1]))
     return pair(a, b, off, width, gap, mm(cfg['max_gap_mm']), mm(cfg['grid_mm']),
-                free, cfg['states'])
+                free, cfg['states'], route_layers if cross else None,
+                change if cross else None, via+gap+1 if cross else 0)
 
 
 def main():

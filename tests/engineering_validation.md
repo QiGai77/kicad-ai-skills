@@ -81,3 +81,7 @@ PYTHONPATH="$tmp" python tests/test_routing_comparison.py baseline_router
 The previous planner and new planner with retries disabled each completed 10/20 grids and 69/80 nets. With retries, 14/20 grids and 73/80 nets completed. Seeds 6, 7, 8 and 12 gained one net each. Six cases remain incomplete. These are synthetic, abstract grid tests and do not establish production board success rates.
 
 KiCad 10.0.8 tests generate temporary six-layer boards without filled reference planes. See [native fixtures](test_escape_plan.py). Set KICAD_BGA_LIB to Package_BGA.pretty if needed. The pair detours around foreign copper on F.Cu, both paths connected, zero native DRC errors. A projected full-width reference cut blocks the candidate. The 1 mm pitch BGA-100 fixture selects twelve inner signals using 0.20 mm traces, 0.60 mm vias and 0.30 mm drills. The twelve dogbones and B.Cu escapes have zero native DRC errors in the violations list and **twelve outstanding connections**. An oversized 0.80 mm via fails the same geometry screen. No full BGA route, impedance, timing, fabrication or electrical sign-off is implied.
+
+## Multilayer validation
+
+See the [pinned project results, limitations and native fixture replay](highspeed/README.md) for both real-board audits, the paired transitions and full-array breakout tests.

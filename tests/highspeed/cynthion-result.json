@@ -1,0 +1,175 @@
+{
+  "config_sha256": "d2c63cb3692bbb1435103cb24b31156452e05260d60384692fc0021e86fde05a",
+  "drc": {
+    "schematic_parity": {
+      "warning": 199
+    },
+    "unconnected_items": {},
+    "violations": {
+      "error": 12,
+      "excluded_error": 3,
+      "excluded_warning": 3,
+      "warning": 200
+    }
+  },
+  "erc": {
+    "erc": {
+      "warning": 780
+    }
+  },
+  "functions": {
+    "cynthion": {
+      "findings": [],
+      "pins": 14,
+      "source": "pinned Cynthion AUX PHY signal and power regression"
+    }
+  },
+  "input_hashes": {
+    "aux_port.kicad_sch": "ba41199ae5076115cc8b8cef40bb5cba714a2a5688b683639f5b48824feac5d1",
+    "bank0_1.kicad_sch": "ed277189de1fcb3117e19c8559eb65ced828071dc3849ca6217891a30288139a",
+    "bank2_3.kicad_sch": "df577460e9c1f77350d725f3a78a2d75b2f842efb79e101c2b6f1226e020e206",
+    "bank6_7.kicad_sch": "26049cd44464b8898b26d8b4db667662c5d90e8799b55bac9330cd9cd5d4c94f",
+    "bank8_configuration.kicad_sch": "0cfc0e6217cd4300f70613f17711e728965c74b113647f60380d423eac28f073",
+    "clock_misc.kicad_sch": "a5086a486346b3fa2a04e5f6c9e142e2a8184abef57d9ca287fae87550dd45a4",
+    "control_port.kicad_sch": "23f5a6e8d045101682b4f73b5b88eccdef1dd4d991e67867d9d9cd541fa1117c",
+    "cynthion.kicad_dru": "ee8179bc25309d3dfdb3057a7599e54fd2453a9f5cb45c01d2372918e88e2ece",
+    "cynthion.kicad_pcb": "51e978f0e3c02f1b22c6e8013f2d26b309a6724749f27b39abd932545bcd5313",
+    "cynthion.kicad_pro": "1d1cbbd8fce4ea0fcd8eed8a1927cf9194b6d6499594613fd96c82ca38f107d9",
+    "cynthion.kicad_sch": "eca9bda94e301f054081c860a184768a242c477a9da9aadd6825ba443cdd1d51",
+    "debugger.kicad_sch": "b6b012909b89f6b93d39469cad8fa12b9d703400203d91ce13df26e56033102f",
+    "expansion.kicad_sch": "8429985c232bf88ae7e240fef67af6e709e8aa0828c762884ae9b44b5450c938",
+    "indicators_buttons.kicad_sch": "5aad4233e019967fa459b1bd1a0dc5a78db41f2ba01396f514f48705fd2d77be",
+    "libraries/cynthion.pretty/Amphenol_10132798-03.kicad_mod": "d284b501ea1f26a5f9e09cbcb54dffc1eb27cae8184f30bc5bacf35a04f606bb",
+    "libraries/cynthion.pretty/BGA-24_5x5_6.0x8.0mm.kicad_mod": "43f7ce4af39813f5ccd065ff50e205d2e367e5b76999c1816b8dc564bca18056",
+    "libraries/cynthion.pretty/BW0033AG-L3.4W0.9H1.8.kicad_mod": "103b498abf816fb18722ed9c3b82c5168fdb94ec2f109e45657d3f721640faf7",
+    "libraries/cynthion.pretty/CONN-Amphenol-UE27AC54100.kicad_mod": "059a557595d8b05a48e58a76a8b4e4c5632e028a37766a0c9d9c4c0937cc214a",
+    "libraries/cynthion.pretty/DFN1006-2.kicad_mod": "81b0f1450356abcd8a3c08f7b58a3467dfe72e344c69562bdb26b3c71862fcd5",
+    "libraries/cynthion.pretty/DSN1006-2.kicad_mod": "1fbc354e46636229ea659b5aa13be99bae2d77c0c432363698d01ef85885532b",
+    "libraries/cynthion.pretty/D_SOD-123FL.kicad_mod": "f585098f80af412fc9518d907810dcc52dcc36ebf1767bec2ed59b0b9563b51f",
+    "libraries/cynthion.pretty/Diodes_10-TQFN_ZL.kicad_mod": "5cd1c5898ab997ddeacb7e79dc1f4546aa35af27e0c6e33e2c40f6b6d063f528",
+    "libraries/cynthion.pretty/Diodes_UQFN2020-12_Type-B.kicad_mod": "b21e0a5befddfb0708335f176d3c545387368e674ead9c538fe9f1dcae50dd0e",
+    "libraries/cynthion.pretty/L_CommonModeChoke_Murata_DLM0NS.kicad_mod": "ddbba1aabcb4c9ea1d901c6f36c6d591c0dc431f928ce10dbea61a4c4f6e10a9",
+    "libraries/cynthion.pretty/PinSocket_2x06_P2.54mm_PMOD.kicad_mod": "d4462751990160fb99698ec8005cd8775971889dd99452c6ad8b6e4b0d7c84c3",
+    "libraries/cynthion.pretty/R_0603_1608Metric_Current_Sense.kicad_mod": "7f47dfe7d25b713816c572c0507b27bbf6eb1c39e6325896e37c2bb7c17f4575",
+    "libraries/cynthion.pretty/SMA-EDGE.kicad_mod": "13cd3f58271d97cf7ca34eabe80df04450ff6e0e9c41e5cff0be7493ebdc86da",
+    "libraries/cynthion.pretty/SOD128.kicad_mod": "1221f2a1fad90dd73537288784b1bc4e9e4667fea37d47c5dea35478ad8e56e6",
+    "libraries/cynthion.pretty/SWD_CONNECTOR_LARGE_BOX.kicad_mod": "33c38cae147147211cbc39fda023506b09e9823452ac78a1a6e5f0d714bb1063",
+    "libraries/cynthion.pretty/SWITCH-FSMRA.kicad_mod": "e97a50a10509b8ea816dfa64193c52406c2b3eb7ecb45619c8c1802a98d68cb0",
+    "libraries/cynthion.pretty/SW_Tactile_SPST_Angled_TC-1109DE-B-F.kicad_mod": "a8b7c4bbee0aa2b34c5c4f429d7e672fd1cf9ffdad83ce37fa0c6b5456a6d883",
+    "libraries/cynthion.pretty/SW_Tactile_SPST_Angled_TS-1002N-09526.kicad_mod": "3786eaee3535cba127a62c87bba4d73fd7b22feb58df1255c84f233bc02baf50",
+    "libraries/cynthion.pretty/USB-MICROB-FCI-10103592-LONGPADS.kicad_mod": "1339b0018f7349eb9ae8713037b0199237f5ee0d803c01217eba3131c3a57330",
+    "libraries/cynthion.pretty/USB_A_Kycon_KUSBXHT-SB-AS1N-B30-NF_Horizontal.kicad_mod": "9ab3844ef71c0d1dbb5f91f758b50a3b68c6301bf45bf84a3a714ac5417979ab",
+    "libraries/cynthion.pretty/USB_C_Receptacle_HRO_TYPE-C-31-M-12.kicad_mod": "527cdca2435e4ad514ea1316985a06f97a07f6d37e4d5210dc79e3be10e1a4b1",
+    "libraries/cynthion.pretty/Vishay_PowerPAK_SC70-6L_Single.kicad_mod": "1c584fccd5c62c704914177ab7f027dd3786c71edf7d30ae187f55f45cb076ec",
+    "libraries/cynthion.pretty/WLCSP-16_2.225x2.170mm_Layout4x4_P0.5mm.kicad_mod": "d839b40e5e18e91d7f4fd8797fd5659f4225f85bee193740909f06c5b99a1a6a",
+    "libraries/cynthion.pretty/X2-DFN1210-8_1.2x1mm_P0.3mm.kicad_mod": "95bff8667bf96a45c2c2b8bd8c407926bf61ec06d63cb4a12eaeb4422799665a",
+    "libraries/cynthion.pretty/lattice_cabga256.kicad_mod": "35eaf4e87954f9a168308d56dba0a6d1d1fc0e10ece82e12592ee863e39a75eb",
+    "libraries/cynthion.pretty/usb_tools_logo.kicad_mod": "426b2b966c6c44caa1478b7eabfed59786cd3283ef5f4aff7b6508fe23f7c0e2",
+    "libraries/fpgas_and_processors.kicad_sym": "e83065ff105cf512fffa8a250376c766d5f7528e5b3225d6c17425a4ac1ed781",
+    "libraries/support_hardware.kicad_sym": "e42d676ec4d8e0b06a1ec4ce0242df09ffe3928d77a9d7a808dc9106174801a7",
+    "libraries/usb.kicad_sym": "528264628c1182f51516781befe6fb87411d6e8f5996b23c7d61bd3d2b862c1a",
+    "power_distribution.kicad_sch": "5ba25ac233197ed2d3fea9ae421d8283d7695cb9970009fca0b25643f1d97b3a",
+    "power_supplies.kicad_sch": "4ea77b5a0fdfafd583f4c18b6597ad94ebc32d27be4beb5e634d79cc5d8bfe8a",
+    "ram.kicad_sch": "0a729d5fab259abce261e9671c0ab141cb3020164b7ddf36f2f1565f2758c0aa",
+    "target_port.kicad_sch": "be58be3fe30b6ebcc69ba58b7a12b2b0fcc13be62f4f4782a07bb37a579919e4",
+    "type_c.kicad_sch": "ab3aa93f465372aaed6c6a3664dba6e112c76451418ceb3c0110c8ac084fdd9e",
+    "usb_phy.kicad_sch": "36c9429d6532fde1d566c064a2ae9a41627fa5996b28a6b8f2eb9b4618db09d7"
+  },
+  "kicad": "10.0.8",
+  "mapped_symbol_pins": 1342,
+  "packages": {
+    "package_IC1": {
+      "surface": 97,
+      "unassigned_or_nc": 14,
+      "via": 145
+    }
+  },
+  "pin_mismatches": [],
+  "references": {
+    "B.Cu": [
+      "In4.Cu",
+      "GND"
+    ],
+    "F.Cu": [
+      "In1.Cu",
+      "GND"
+    ]
+  },
+  "release_allowed": false,
+  "return_limits": [
+    "saved filled zones only, refill working copy first",
+    "arcs approximated with <=1 micron sagitta",
+    "centerline gaps include antipads, pads and track copper not counted",
+    "component proximity cannot prove HF continuity, impedance or current distribution"
+  ],
+  "signals": {
+    "/AUX Port/AUX PHY/PHY_D+": {
+      "issues": [],
+      "layers": {
+        "F.Cu": {
+          "center_mm": 3.284876,
+          "longest_piece": null,
+          "uncovered_mm": 0.0
+        }
+      },
+      "transitions": []
+    },
+    "/AUX Port/AUX PHY/PHY_D-": {
+      "issues": [],
+      "layers": {
+        "F.Cu": {
+          "center_mm": 3.284709,
+          "longest_piece": null,
+          "uncovered_mm": 0.0
+        }
+      },
+      "transitions": []
+    },
+    "/CONTROL Port/CONTROL PHY/PHY_D+": {
+      "issues": [],
+      "layers": {
+        "F.Cu": {
+          "center_mm": 1.850145,
+          "longest_piece": null,
+          "uncovered_mm": 0.0
+        }
+      },
+      "transitions": []
+    },
+    "/CONTROL Port/CONTROL PHY/PHY_D-": {
+      "issues": [],
+      "layers": {
+        "F.Cu": {
+          "center_mm": 1.706889,
+          "longest_piece": null,
+          "uncovered_mm": 0.0
+        }
+      },
+      "transitions": []
+    },
+    "/TARGET Port/TARGET PHY/PHY_D+": {
+      "issues": [],
+      "layers": {
+        "F.Cu": {
+          "center_mm": 2.833219,
+          "longest_piece": null,
+          "uncovered_mm": 0.0
+        }
+      },
+      "transitions": []
+    },
+    "/TARGET Port/TARGET PHY/PHY_D-": {
+      "issues": [],
+      "layers": {
+        "F.Cu": {
+          "center_mm": 2.215288,
+          "longest_piece": null,
+          "uncovered_mm": 0.0
+        }
+      },
+      "transitions": []
+    }
+  },
+  "source_unchanged": true,
+  "transition_summary": {}
+}

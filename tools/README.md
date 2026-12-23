@@ -7,7 +7,8 @@
 | 整个工程 | [project_review.py](project_review.py) | 复核报告、BOM、铜层图和裸板 STEP |
 | 原理图 | [sheet_review.py](sheet_review.py) | 逐页图纸、文字检查和引脚表 |
 | PCB | [board_review.py](board_review.py) | 目标相关多端布局估算、通道比较和可选的局部试布 |
-| 差分与 BGA | [escape_plan.py](escape_plan.py) | [同步双线绕障、单端通孔扇出与适用条件](../skills/pcb-zh/references/escape.md) |
+| 高速项目复核 | [highspeed_review.py](highspeed_review.py) | [原生工程复测](../tests/highspeed/README.md)、接口与物料核对、重铺铜、接续孔和回流缺口定位 |
+| 差分与 BGA | [escape_plan.py](escape_plan.py) | [跨层差分对、全阵列扇出与适用条件](../skills/pcb-zh/references/escape.md) |
 | 普通网候选 | [routing_plan.py](routing_plan.py) | 只读多网、多端、层间通孔规划与失败原因 |
 | 关键网几何复核 | [critical_review.py](critical_review.py) | 指定简单差分链的端点路径长、层序和换层匹配 |
 | PCB 视觉预检 | [visual_review.py](visual_review.py) | 丝印、焊盘包络、朝向、短线与异常角度候选 |
@@ -114,3 +115,7 @@ python tools/placement_search.py board.kicad_pcb placement.json > candidates.jso
 - 可增加 trial 字段，值为[普通网规划 JSON](../skills/pcb-zh/references/routing-planner.md)对象。只有通过初筛的候选才在内存中试布。各次使用相同的显式网络、网格和状态预算。组合数 × 每次序预算 × 6 不得超过 600 万。跳过网络时终止比较，未布通的候选保留原因并排除。网格不兼容或预算不足时修正后对全部候选重跑。
 - 输出 baseline 固定为 0。blockers 标记碰撞、边界、区域、约束索引或试布失败。margin_mm 为负表示超限。以每项裕量越大越好、普通网通孔、长度、转折及近障采样数越小越好保留非支配集合。tie 不排名，single_survivor 只表示一个候选留下。没有 trial 就没有可布性证据。退出码 0 有初筛候选，1 全部淘汰，2 输入或模型不支持。
 - 将入围方案在独立副本中实际摆放、布线、重铺铜、核对 ERC/DRC、未连接与图板一致性，再复核回流、颈缩、差分耦合及机械装配。保留输入哈希、布局坐标、失败原因和实际复测结果。
+
+## 高速板工程复核
+
+用能加载 pcbnew 和 Shapely 2 的 KiCad Python 运行 highspeed_review.py。参数顺序为工程文件、配置和全新的外部输出目录。示例、输入格式和退出状态见[完整复测流程](../tests/highspeed/README.md)。输出会包含完整项目副本，请核实权限后再分享。仅需投影检查时用 return_path.py 传入已经重铺并保存的 PCB 和同一份配置。该模式没有网表核对或自动重铺。

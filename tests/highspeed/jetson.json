@@ -1,0 +1,87 @@
+{
+  "source": "Jetson geometric audit; F.Cu 5V0_SYS hypothesis, 2 mm screening radius",
+  "nets": [
+    "PCIE0_CLK_P",
+    "PCIE0_CLK_N",
+    "PCIE0_RX0_P",
+    "PCIE0_RX0_N",
+    "PCIE0_RX1_P",
+    "PCIE0_RX1_N",
+    "PCIE0_RX2_P",
+    "PCIE0_RX2_N",
+    "PCIE0_RX3_P",
+    "PCIE0_RX3_N",
+    "PCIE0_TX0_P",
+    "PCIE0_TX0_N",
+    "PCIE0_TX1_P",
+    "PCIE0_TX1_N",
+    "PCIE0_TX2_P",
+    "PCIE0_TX2_N",
+    "PCIE0_TX3_P",
+    "PCIE0_TX3_N"
+  ],
+  "stitch_radius_mm": 2,
+  "references": {
+    "F.Cu": [
+      "In1_5V0_SYS_VIN.Cu",
+      "5V0_SYS"
+    ],
+    "In3_SIGNAL.Cu": [
+      "In4_GND.Cu",
+      "GND"
+    ],
+    "In5_3V3_SYS_SIGNAL.Cu": [
+      "In4_GND.Cu",
+      "GND"
+    ],
+    "B.Cu": [
+      "In6_GND.Cu",
+      "GND"
+    ]
+  },
+  "functions": {
+    "jetson": {
+      "source": "pinned Jetson schematic regression, lane 0 and clock",
+      "parts": {
+        "J15": "Bus_DDR4_SODIMM_CUSTOM_Jetson-Nano-H9.2mm-socket",
+        "J8": "Bus_M.2_MDT580M01001",
+        "C37": "C_100n_0402",
+        "C38": "C_100n_0402"
+      },
+      "nets": {
+        "PCIE0_RX0_P": [
+          "J15.133",
+          "J8.43"
+        ],
+        "PCIE0_RX0_N": [
+          "J15.131",
+          "J8.41"
+        ],
+        "PCIE0_CLK_P": [
+          "J15.162",
+          "J8.55"
+        ],
+        "PCIE0_CLK_N": [
+          "J15.160",
+          "J8.53"
+        ],
+        "PCIE0_TX0_P": [
+          "J15.136",
+          "C37.2"
+        ],
+        "PCIE0_TX0_N": [
+          "J15.134",
+          "C38.2"
+        ],
+        "/Interfaces/C_PCIE0_TX0_P": [
+          "C37.1",
+          "J8.49"
+        ],
+        "/Interfaces/C_PCIE0_TX0_N": [
+          "C38.1",
+          "J8.47"
+        ]
+      }
+    }
+  }
+}
