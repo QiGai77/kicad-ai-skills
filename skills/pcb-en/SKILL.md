@@ -13,6 +13,7 @@ Identify the requested outcome first. Read only the relevant guides. For existin
 | Initial idea, circuit plan or part choice | [Circuit planning](references/parts.md) | Guide from intended use to a block diagram, power, interfaces, parts and costs within scope |
 | Circuit or wiring change | [Schematic](references/schematic.md) | Editable sheets, visual review, netlist delta and ERC |
 | Placement, rerouting or fewer vias | [Placement](references/layout.md) → [Routing](references/routing.md) · [Ordinary-net planner](references/routing-planner.md) | Pin map, channel budgets, joint poses and matched trials |
+| High speed, pairs or BGA | [Coupled routing and escapes](references/escape.md) | Layer references, via conflicts, paired paths and open endpoints |
 | Power, high speed, RF or unusual fabrication | Read the [domain rules](references/rules.md) → [critical path design methods](references/critical-paths.md) for applicable circuits | Critical paths, budgets, sources and gaps |
 | Review or troubleshooting | [Checks](references/check.md) → [Cases](references/fixes.md) · [Visual acceptance](references/visual-acceptance.md) | Risks in priority order, evidence, reproduction and retest |
 | Fabrication, assembly or bring-up | [Release](references/release.md) | Consistent files, manufacturing status and test plan |

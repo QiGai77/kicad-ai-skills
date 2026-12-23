@@ -108,7 +108,8 @@ cp -R ./skills/* "$HOME/.agents/skills/"
 
 - **[工程复核](tools/README.md)**：在工程副本运行检查，导出原理图、BOM、铜层图、裸板 STEP 与分阶段报告。
 - **[多器件联合布局](tools/README.md#联合布局)**：先核对针序和通道宽度，再联合比较局部平移、旋转、回路和可选的普通网试布，列出每个淘汰原因。
-- **[多端布局与布线规划](skills/pcb-zh/references/routing-planner.md)**：对目标相关网络和普通网显式约束，比较候选拓扑、次序、换层、通孔与长度；不自动修改源板。
+- **[差分与 BGA 扇出](skills/pcb-zh/references/escape.md)**：同层差分对同步绕障，单端球联合分配狗骨、通孔和出口。支持手工标记参考面缺口。
+- **[多端布局与布线规划](skills/pcb-zh/references/routing-planner.md)**：对目标相关网络和普通网显式约束，用多因素 A* 比较线长、转角、临近障碍和换层代价，冲突时限次重布；不自动修改源板。
 - **[关键网复核](skills/pcb-zh/references/constraints.md)**：明确端点、拓扑、参考面及来源；提供简单差分链的实际长度、层序、换层匹配检查。
 - **[视觉验收](skills/pcb-zh/references/visual-acceptance.md)**：量化字号、遮挡候选、丝印、元件朝向和异常短线，再结合人工看图。
 - **[KiCad Quality MCP](mcp/README.md)**：可从命令行运行，或通过 [Codex TOML](mcp/examples/codex.toml) / [JSON](mcp/examples/mcp.json) 配置接入 AI。

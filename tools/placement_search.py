@@ -58,7 +58,7 @@ def validate(cfg):
         if not (number(x) < number(u) and number(y) < number(v)):
             raise ValueError("invalid reserved rectangle")
     if 'trial' in cfg:
-        fields(cfg['trial'], ['nets'], ['grid_mm', 'states_per_order'])
+        fields(cfg['trial'], ['nets'], ['grid_mm', 'states_per_order', 'policy'])
         _, budget = planner.validate_config(cfg['trial'])
         if count * budget * 6 > 6000000:
             raise ValueError("reduce trial budget or pose count")
@@ -133,7 +133,7 @@ def evaluate(board, parts, pose, cfg):
     if ((bounds.x2-bounds.x1)//step+1)*((bounds.y2-bounds.y1)//step+1) > 250000:
         raise ValueError("trial grid too large")
     obstacles.extend(planner.Obstacle(r, frozenset(copper)) for r in reserve)
-    best = planner.compare(nets, obstacles, bounds, copper, step, budget)[0]
+    best = planner.compare(nets, obstacles, bounds, copper, step, budget, planner.policy(trial))[0]
     result['trial'] = best
     if best['unrouted']:
         result['blockers'].append('incomplete_trial')
@@ -144,7 +144,7 @@ def frontier(rows):
     def costs(row):
         values = [-m['margin_mm'] for m in row['checks']]
         if 'trial' in row:
-            values.extend(row['trial'][k] for k in ('through_vias', 'length_mm'))
+            values.extend(row['trial'][k] for k in ('through_vias', 'length_mm', 'bends', 'near_steps'))
         return values
     feasible = {i: costs(r) for i, r in enumerate(rows) if not r['blockers']}
     if not feasible:
